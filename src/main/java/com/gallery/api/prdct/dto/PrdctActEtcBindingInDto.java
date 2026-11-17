@@ -1,9 +1,8 @@
 package com.gallery.api.prdct.dto;
 
-import java.io.Serializable;
 import java.util.List;
 
-import com.gallery.api.file.dto.in.FileDtlsInDto;
+import com.gallery.api.file.dto.in.FileDetailInDto;
 import com.gallery.api.prdct.dto.in.InsttAuspcInDto;
 import com.gallery.api.prdct.dto.in.PrdctActInDto;
 
@@ -16,9 +15,8 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class PrdctActEtcBindingInDto implements Serializable {
+public class PrdctActEtcBindingInDto {
     private PrdctActInDto prdctActInDto;
     private List<InsttAuspcInDto> insttAuspcInDtoList;
-    private List<FileDtlsInDto> fileDtlsInDtoList;
-
+    private List<FileDetailInDto> fileDetailInDtoList;
 }

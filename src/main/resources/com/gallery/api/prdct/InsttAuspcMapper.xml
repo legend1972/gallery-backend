@@ -26,6 +26,7 @@
             ADRES,
             TELNO,
             HMPG,
+            USE_AT,
             CREAT_MBER_NO,
             CREAT_DT,
             CHANGE_MBER_NO,
@@ -45,6 +46,7 @@
             #{adres},
             #{telno},
             #{hmpg},
+            #{useAt},
             #{creatMberNo},
             CURRENT_TIMESTAMP,
             #{changeMberNo},
@@ -52,7 +54,7 @@
         )
     </insert>
 
-    <select id="selectNextSnByMberNo" parameterType="string" resultType="com.gallery.api.prdct.entity.InsttAuspcEntity">
+    <select id="selectNextSnByMberNo" parameterType="com.gallery.api.prdct.entity.InsttAuspcEntity" resultType="com.gallery.api.prdct.entity.InsttAuspcEntity">
         select max(sn) + 1 sn
             , instt_auspc_no
         from instt_auspc
@@ -79,6 +81,7 @@
             ADRES,
             TELNO,
             HMPG,
+            USE_AT,
             CREAT_MBER_NO,
             CREAT_DT,
             CHANGE_MBER_NO,
@@ -98,10 +101,87 @@
             #{adres},
             #{telno},
             #{hmpg},
+            #{useAt},
             #{creatMberNo},
             CURRENT_TIMESTAMP,
             #{changeMberNo},
             CURRENT_TIMESTAMP
         )
     </insert>
+
+    <select id="selectListInsttAuspcByPrdctActNoAndPrdctSnAndMberNo" parameterType="com.gallery.api.prdct.entity.InsttAuspcEntity" resultType="com.gallery.api.prdct.entity.InsttAuspcEntity">
+        select INSTT_AUSPC_NO,
+            SN,
+            PRDCT_ACT_NO,
+            PRDCT_SN,
+            MBER_NO,
+            INSTT_AUSPC_NM,
+            ROLE_CODE,
+            PARTCPTN_BGNDE,
+            PARTCPTN_ENDDE,
+            INSTT_AUSPC_INTRCN,
+            REPRSNT_FILE_NO,
+            ADRES,
+            TELNO,
+            HMPG,
+            USE_AT,
+            CREAT_MBER_NO,
+            CREAT_DT,
+            CHANGE_MBER_NO,
+            CHANGE_DT
+        from instt_auspc
+        where prdct_act_no = #{prdctActNo}
+        and prdct_sn = #{prdctSn}
+        and mber_no = #{mberNo}
+        order by sn asc
+    </select>
+
+    <update id="updateInsttAuspcByInsttAuspcNoAndSn" parameterType="com.gallery.api.prdct.entity.InsttAuspcEntity">
+        update instt_auspc
+        set use_at = 'N',
+            CHANGE_MBER_NO = #{changeMberNo},
+            CHANGE_DT = CURRENT_TIMESTAMP
+        where INSTT_AUSPC_NO = #{insttAuspcNo}
+        and SN = #{sn}
+        and use_at = 'Y'
+    </update>
+
+    <update id="updateInsttAuspcByKey" parameterType="com.gallery.api.prdct.entity.InsttAuspcEntity">
+        update instt_auspc
+        set 
+        <if test="insttAuspcNm != null and insttAuspcNm != ''">
+            INSTT_AUSPC_NM = #{insttAuspcNm},
+        </if>
+        <if test="roleCode != null and roleCode != ''">
+            ROLE_CODE = #{roleCode},
+        </if>
+        <if test="partcptnBgnde != null">
+            PARTCPTN_BGNDE = #{partcptnBgnde},
+        </if>
+        <if test="partcptnEndde != null">
+            PARTCPTN_ENDDE = #{partcptnEndde},
+        </if>
+        <if test="insttAuspcIntrcn != null and insttAuspcIntrcn != ''">
+            INSTT_AUSPC_INTRCN = #{insttAuspcIntrcn},
+        </if>
+        <if test="reprsntFileNo != null and reprsntFileNo != ''">
+            REPRSNT_FILE_NO = #{reprsntFileNo},
+        </if>
+        <if test="adres != null and adres != ''">
+            ADRES = #{adres},
+        </if>
+        <if test="telno != null and telno != ''">
+            TELNO = #{telno},
+        </if>
+        <if test="hmpg != null and hmpg != ''">
+            HMPG = #{hmpg},
+        </if>
+        <if test="useAt != null and useAt != ''">
+            USE_AT = #{useAt},
+        </if>
+            CHANGE_MBER_NO = #{changeMberNo},
+            CHANGE_DT = CURRENT_TIMESTAMP
+        where INSTT_AUSPC_NO = #{insttAuspcNo}
+        and SN = #{sn}
+    </update>
 </mapper>

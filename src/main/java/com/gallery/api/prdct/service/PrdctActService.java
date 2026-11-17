@@ -1,5 +1,8 @@
 package com.gallery.api.prdct.service;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import org.springframework.stereotype.Service;
 
 import com.gallery.api.prdct.dto.in.PrdctActInDto;
@@ -39,6 +42,7 @@ public class PrdctActService {
                 .reprsntPrdctFileNo(prdctActInDto.getReprsntPrdctFileNo())
                 .actIntrcn(prdctActInDto.getActIntrcn())
                 .othbcAt(prdctActInDto.getOthbcAt())
+                .actTyFileNo(prdctActInDto.getActTyFileNo())
                 .useAt(prdctActInDto.getUseAt())
                 .creatMberNo(prdctActInDto.getCreatMberNo())
                 .changeMberNo(prdctActInDto.getChangeMberNo())
@@ -86,9 +90,102 @@ public class PrdctActService {
                 .reprsntPrdctFileNo(prdctActInDto.getReprsntPrdctFileNo())
                 .actIntrcn(prdctActInDto.getActIntrcn())
                 .othbcAt(prdctActInDto.getOthbcAt())
+                .actTyFileNo(prdctActInDto.getActTyFileNo())
                 .useAt(prdctActInDto.getUseAt())
                 .creatMberNo(prdctActInDto.getCreatMberNo())
                 .changeMberNo(prdctActInDto.getChangeMberNo())
             .build());
+    }
+
+    /**
+     * 작품활동 변경
+     * @param prdctActInDto
+     */
+    public void changePrdctActByKey(PrdctActInDto prdctActInDto) {
+        prdctActMapper.updatePrdctActByKey(PrdctActEntity
+            .builder()
+                .prdctActNo(prdctActInDto.getPrdctActNo())
+                .prdctSn(prdctActInDto.getPrdctSn())
+                .mberNo(prdctActInDto.getMberNo())
+                .actTyCode(prdctActInDto.getActTyCode())
+                .actNm(prdctActInDto.getActNm())
+                .actBgnde(prdctActInDto.getActBgnde())
+                .actEndde(prdctActInDto.getActEndde())
+                .actPlace(prdctActInDto.getActPlace())
+                .reprsntPrdctFileNo(prdctActInDto.getReprsntPrdctFileNo())
+                .actIntrcn(prdctActInDto.getActIntrcn())
+                .othbcAt(prdctActInDto.getOthbcAt())
+                .actTyFileNo(prdctActInDto.getActTyFileNo())
+                .useAt(prdctActInDto.getUseAt())
+                .changeMberNo(prdctActInDto.getChangeMberNo())
+            .build());
+    }
+
+    /**
+     * 작품활동 조회
+     * @param prdctActInDto
+     * @return
+     */
+    public PrdctActOutDto getPrdctActByPrdctActNoAndSnAndMberNo(PrdctActInDto prdctActInDto) {
+        PrdctActEntity prdctActEntity = prdctActMapper.selectPrdctActByPrdctActNoAndSnAndMberNo(PrdctActEntity
+            .builder()
+                .prdctActNo(prdctActInDto.getPrdctActNo())
+                .prdctSn(prdctActInDto.getPrdctSn())
+                .mberNo(prdctActInDto.getMberNo())
+            .build());
+        
+        if(prdctActEntity == null) {
+            return null;
+        }
+
+        return PrdctActOutDto
+                .builder()
+                    .prdctActNo(prdctActEntity.getPrdctActNo())
+                    .prdctSn(prdctActEntity.getPrdctSn())
+                    .mberNo(prdctActEntity.getMberNo())
+                    .actTyCode(prdctActEntity.getActTyCode())
+                    .actNm(prdctActEntity.getActNm())
+                    .actBgnde(prdctActEntity.getActBgnde())
+                    .actEndde(prdctActEntity.getActEndde())
+                    .actPlace(prdctActEntity.getActPlace())
+                    .reprsntPrdctFileNo(prdctActEntity.getReprsntPrdctFileNo())
+                    .actIntrcn(prdctActEntity.getActIntrcn())
+                    .othbcAt(prdctActEntity.getOthbcAt())
+                    .actTyFileNo(prdctActEntity.getActTyFileNo())
+                    .useAt(prdctActEntity.getUseAt())
+                    .creatMberNo(prdctActEntity.getCreatMberNo())
+                    .changeMberNo(prdctActEntity.getChangeMberNo())
+                .build();
+    }
+
+    /**
+     * 작품활동 리스트 조회
+     */
+    public List<PrdctActOutDto> getListPrdctActByMberNo(String mberNo) {
+        List<PrdctActOutDto> prdctActOutDtoList = new ArrayList<>();
+
+        List<PrdctActEntity> prdctActEntityList = prdctActMapper.selectListPrdctActByMberNo(mberNo);
+        for(PrdctActEntity prdctActEntity : prdctActEntityList) {
+            prdctActOutDtoList.add(PrdctActOutDto
+                .builder()
+                    .prdctActNo(prdctActEntity.getPrdctActNo())
+                    .prdctSn(prdctActEntity.getPrdctSn())
+                    .mberNo(prdctActEntity.getMberNo())
+                    .actTyCode(prdctActEntity.getActTyCode())
+                    .actNm(prdctActEntity.getActNm())
+                    .actBgnde(prdctActEntity.getActBgnde())
+                    .actEndde(prdctActEntity.getActEndde())
+                    .actPlace(prdctActEntity.getActPlace())
+                    .reprsntPrdctFileNo(prdctActEntity.getReprsntPrdctFileNo())
+                    .actIntrcn(prdctActEntity.getActIntrcn())
+                    .othbcAt(prdctActEntity.getOthbcAt())
+                    .actTyFileNo(prdctActEntity.getActTyFileNo())
+                    .useAt(prdctActEntity.getUseAt())
+                    .creatMberNo(prdctActEntity.getCreatMberNo())
+                    .changeMberNo(prdctActEntity.getChangeMberNo())
+                .build());
+        }
+
+        return prdctActOutDtoList;
     }
 }

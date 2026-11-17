@@ -35,6 +35,8 @@ public class PrdctActEntity {
     private String actIntrcn;
     // 공개여부
     private String othbcAt;
+    // 활동유형파일번호
+    private String actTyFileNo;
     // 사용여부
     private String useAt;
     // 생성회원번호

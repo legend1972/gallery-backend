@@ -451,6 +451,8 @@ public class WritrInfoController {
             ******************************/
             FileDtlsOutDto writrFileDtlsOutDto = fileDtlsService.getListFileDtlsByFileNo(writrInfoInDto.getWritrFileNo()).get(0);
             fileDtlsService.delFileDtls(writrFileDtlsOutDto);
+
+            //기존파일번호로 사용여부를 'N'으로 처리 필요(SJH)
     
             /******************************
              * 작가 프로필 파일 확장자 및 컨텐트 유형 검증, 업로드할 위치 설정 및 위치 생성, 파일 업로드 처리

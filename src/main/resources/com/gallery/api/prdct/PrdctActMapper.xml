@@ -3,7 +3,7 @@
   PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
   "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
 
-<mapper namespace="com.gallery.api.prdct.mapper.PrdcActMapper">
+<mapper namespace="com.gallery.api.prdct.mapper.PrdctActMapper">
     <insert id="insertPrdctAct" parameterType="com.gallery.api.prdct.entity.PrdctActEntity">
         <selectKey keyProperty="prdctActNo"
                     resultType="string"
@@ -23,6 +23,7 @@
             REPRSNT_PRDCT_FILE_NO,
             ACT_INTRCN,
             OTHBC_AT,
+            ACT_TY_FILE_NO,
             USE_AT,
             CREAT_MBER_NO,
             CREAT_DT,
@@ -40,6 +41,7 @@
             #{reprsntPrdctFileNo},
             #{actIntrcn},
             #{othbcAt},
+            #{actTyFileNo},
             #{useAt},
             #{creatMberNo},
             CURRENT_TIMESTAMP,
@@ -70,6 +72,7 @@
             REPRSNT_PRDCT_FILE_NO,
             ACT_INTRCN,
             OTHBC_AT,
+            ACT_TY_FILE_NO,
             USE_AT,
             CREAT_MBER_NO,
             CREAT_DT,
@@ -87,10 +90,99 @@
             #{reprsntPrdctFileNo},
             #{actIntrcn},
             #{othbcAt},
+            #{actTyFileNo},
             #{useAt},
             #{creatMberNo},
             CURRENT_TIMESTAMP,
             #{changeMberNo},
             CURRENT_TIMESTAMP
+        )
     </insert>
+
+    <update id="updatePrdctActByKey" parameterType="com.gallery.api.prdct.entity.PrdctActEntity">
+        update PRDCT_ACT
+        set <if test="actTyCode != null and actTyCode != ''">
+            ACT_TY_CODE = #{actTyCode},
+            </if>
+            <if test="actNm != null and actNm != ''">
+            ACT_NM = #{actNm},
+            </if>
+            <if test="actBgnde != null">
+            ACT_BGNDE = #{actBgnde},
+            </if>
+            <if test="actEndde != null">
+            ACT_ENDDE = #{actEndde},
+            </if>
+            <if test="actPlace != null and actPlace != ''">
+            ACT_PLACE = #{actPlace},
+            </if>
+            <if test="reprsntPrdctFileNo != null and reprsntPrdctFileNo != ''">
+            REPRSNT_PRDCT_FILE_NO = #{reprsntPrdctFileNo},
+            </if>
+            <if test="actIntrcn != null and actIntrcn != ''">
+            ACT_INTRCN = #{actIntrcn},
+            </if>
+            <if test="othbcAt != null and othbcAt != ''">
+            OTHBC_AT = #{othbcAt},
+            </if>
+            <if test="actTyFileNo != null and actTyFileNo != ''">
+            ACT_TY_FILE_NO = #{actTyFileNo},
+            </if>
+            <if test="useAt != null and useAt != ''">
+            USE_AT = #{useAt},
+            </if>
+            CHANGE_MBER_NO = #{changeMberNo},
+            CHANGE_DT = CURRENT_TIMESTAMP
+        where PRDCT_ACT_NO = #{prdctActNo}
+        and PRDCT_SN = #{prdctSn}
+        and MBER_NO = #{mberNo}
+    </update>
+
+    <select id="selectPrdctActByPrdctActNoAndSnAndMberNo" parameterType="com.gallery.api.prdct.entity.PrdctActEntity" resultType="com.gallery.api.prdct.entity.PrdctActEntity">
+        select PRDCT_ACT_NO,
+            PRDCT_SN,
+            MBER_NO,
+            ACT_TY_CODE,
+            ACT_NM,
+            ACT_BGNDE,
+            ACT_ENDDE,
+            ACT_PLACE,
+            REPRSNT_PRDCT_FILE_NO,
+            ACT_INTRCN,
+            OTHBC_AT,
+            ACT_TY_FILE_NO,
+            USE_AT,
+            CREAT_MBER_NO,
+            CREAT_DT,
+            CHANGE_MBER_NO,
+            CHANGE_DT
+        from prdct_act
+        where prdct_act_no = #{prdctActNo}
+        and prdct_sn = #{prdctSn}
+        and mber_no = #{mberNo}
+    </select>
+
+    <select id="selectListPrdctActByMberNo" parameterType="string" resultType="com.gallery.api.prdct.entity.PrdctActEntity">
+        select PRDCT_ACT_NO,
+            PRDCT_SN,
+            MBER_NO,
+            ACT_TY_CODE,
+            ACT_NM,
+            ACT_BGNDE,
+            ACT_ENDDE,
+            ACT_PLACE,
+            REPRSNT_PRDCT_FILE_NO,
+            ACT_INTRCN,
+            OTHBC_AT,
+            ACT_TY_FILE_NO,
+            USE_AT,
+            CREAT_MBER_NO,
+            CREAT_DT,
+            CHANGE_MBER_NO,
+            CHANGE_DT
+        from prdct_act
+        where mber_no = #{mberNo}
+        and use_at = 'Y'
+        order by PRDCT_ACT_NO asc, PRDCT_SN desc
+    </select>
 </mapper>

@@ -110,6 +110,8 @@
                 change_dt
         from file_dtls
         where file_no = #{fileNo}
+        and use_at = 'Y'
+        order by sn asc
     </select>
 
     <select id="selectFileDtlsByFileNoAndSn" resultType="com.gallery.api.file.entity.FileDtlsEntity">
@@ -133,13 +135,39 @@
         and sn = #{sn}
     </select>
 
-    <select id="updateFileDtlsByMberNo" parameterType="string">
+    <update id="updateImageTyCodeByFileNoAndSn" parameterType="com.gallery.api.file.entity.FileDtlsEntity">
+        update file_dtls
+            set image_ty_code = #{imageTyCode}
+            , change_mber_no = #{changeMberNo}
+            , change_dt = CURRENT_TIMESTAMP
+        where file_no = #{fileNo}
+        and sn = #{sn}
+    </update>
+
+    <update id="updateFileDtlsByFileNo" parameterType="string">
         update file_dtls
             set use_at = 'N'
             , change_mber_no = #{changeMberNo}
             , change_dt = CURRENT_TIMESTAMP
-        where mber_no = #{mberNo}
-        and image_ty_code is not null
+        where file_no = #{fileNo}
         and use_at = 'Y'
+    </update>
+
+    <update id="updateFileDtlsByFileNoAndSn" parameterType="com.gallery.api.file.entity.FileDtlsEntity">
+        update file_dtls
+            set use_at = 'N'
+            , change_mber_no = #{changeMberNo}
+            , change_dt = CURRENT_TIMESTAMP
+        where file_no = #{fileNo}
+        and sn = #{sn}
+        and use_at = 'Y' 
+    </update>
+
+    <select id="selectNextSnByFileNo" parameterType="string" resultType="com.gallery.api.file.entity.FileDtlsEntity">
+        select max(sn) + 1 sn
+            , file_no
+        from file_dtls
+        where file_no = #{fileNo}
+        group by file_no
     </select>
 </mapper>

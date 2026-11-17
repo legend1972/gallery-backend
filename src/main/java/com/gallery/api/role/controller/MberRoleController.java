@@ -6,13 +6,11 @@ import java.util.List;
 import java.util.Map;
 
 import org.springframework.http.ResponseEntity;
-import org.springframework.util.ObjectUtils;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.gallery.api.artist.dto.out.WritrInfoOutDto;
 import com.gallery.api.artist.service.WritrInfoService;
 import com.gallery.api.common.ArtistService;
 import com.gallery.api.member.dto.out.MberInfoOutDto;
@@ -22,9 +20,7 @@ import com.gallery.api.role.dto.MenuAndRoleBindingDto;
 import com.gallery.api.role.dto.out.MberRoleOutDto;
 import com.gallery.api.role.service.MberRoleService;
 import com.gallery.commn.ApiResponse;
-import com.gallery.commn.ErrorCode;
 import com.gallery.commn.StcCommVari;
-import com.gallery.commn.exception.CustomException;
 
 import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;

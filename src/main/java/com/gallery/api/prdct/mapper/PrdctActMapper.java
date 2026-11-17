@@ -1,5 +1,7 @@
 package com.gallery.api.prdct.mapper;
 
+import java.util.List;
+
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
@@ -11,9 +13,15 @@ import com.gallery.api.prdct.entity.PrdctActEntity;
  */
 @Mapper
 public interface PrdctActMapper {
-    public int insertPrdctAct(PrdctActEntity prdctActEntity);
+    int insertPrdctAct(PrdctActEntity prdctActEntity);
 
-    public PrdctActEntity selectNextPrdctSnByMberNo(@Param("mberNo") String mberNo);
+    PrdctActEntity selectNextPrdctSnByMberNo(@Param("mberNo") String mberNo);
 
-    public int insertNextPrdctAct(PrdctActEntity prdctActEntity);
+    int insertNextPrdctAct(PrdctActEntity prdctActEntity);
+
+    int updatePrdctActByKey(PrdctActEntity prdctActEntity);
+
+    PrdctActEntity selectPrdctActByPrdctActNoAndSnAndMberNo(PrdctActEntity prdctActEntity);
+
+    List<PrdctActEntity> selectListPrdctActByMberNo(@Param("mberNo") String mberNo);
 }

@@ -3,6 +3,8 @@ package com.gallery.api.prdct.dto.out;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
+import com.gallery.api.file.dto.out.FileDtlsOutDto;
+
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -55,6 +57,9 @@ public class InsttAuspcOutDto {
     // 홈페이지
     private String hmpg;
 
+    // 사용여부
+    private String useAt;
+
     // 생성회원번호
     private String creatMberNo;
 
@@ -66,4 +71,7 @@ public class InsttAuspcOutDto {
 
     // 변경일시
     private LocalDateTime changeDt;
+
+    // 파일 내역
+    private FileDtlsOutDto image;
 }

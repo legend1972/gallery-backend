@@ -38,7 +38,10 @@ public enum ErrorCode {
     NTCN_IEM_SETUP_NOT_FOUND(HttpStatus.NOT_FOUND, "회원알림항목설정에 조회되는 대상이 없습니다. 확인하세요."),
     NTCN_SETUP_NOT_FOUND(HttpStatus.NOT_FOUND, "회원알림설정에 조회되는 대상이 없습니다. 확인하세요."),
     NTCN_SETUP_ERROR(HttpStatus.NOT_FOUND, "알림유형오류입니다. 확인하세요."),
-    NTCN_TY_NOT_FOUND(HttpStatus.NOT_FOUND, "알림유형에 조회되는 대상이 없습니다. 확인하세요.");
+    NTCN_TY_NOT_FOUND(HttpStatus.NOT_FOUND, "알림유형에 조회되는 대상이 없습니다. 확인하세요."),
+    PRDCT_ACT_NOT_FOUND(HttpStatus.NOT_FOUND, "작품활동에 조회되는 대상이 없습니다. 확인하세요."),
+    INSTT_AUSPC_NOT_FOUND(HttpStatus.NOT_FOUND, "기관주최에 조회되는 대상이 없습니다. 확인하세요."),
+    ESSNTL_NOT_FOUND(HttpStatus.NOT_FOUND, "필수값이 없습니다. 확인하세요.");
 
     private final HttpStatus httpStatus;
     private final String message;

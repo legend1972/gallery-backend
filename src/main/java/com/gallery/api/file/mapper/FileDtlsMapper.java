@@ -18,5 +18,11 @@ public interface FileDtlsMapper {
 
     int insertListNextFileDtls(FileDtlsBindingDto fileDtlsBindingDto);
 
-    int updateFileDtlsByMberNo(@Param("changeMberNo") String changeMberNo, @Param("mberNo") String mberNo);
+    int updateImageTyCodeByFileNoAndSn(FileDtlsEntity fileDtlsEntity);
+
+    int updateFileDtlsByFileNo(@Param("changeMberNo") String changeMberNo, @Param("fileNo") String fileNo);
+
+    int updateFileDtlsByFileNoAndSn(FileDtlsEntity fileDtlsEntity);
+
+    FileDtlsEntity selectNextSnByFileNo(String fileNo);
 }

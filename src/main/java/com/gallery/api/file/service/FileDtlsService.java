@@ -8,6 +8,7 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 import org.slf4j.Logger;
@@ -262,12 +263,59 @@ public class FileDtlsService {
     }
 
     /**
-     * 사용여부 'N' 변경
-     * @param changeMberNo
-     * @param mberNo
+     * 이미지유형코드 변경
+     * @param fileDtlsInDto
+     * @return
      */
-    public void updateFileDtlsByMberNo(String changeMberNo, String mberNo) {
-        fileDtlsMapper.updateFileDtlsByMberNo(changeMberNo, mberNo);
+    public int chgImageTyCodeByFileNoAndSn(FileDtlsInDto fileDtlsInDto) {
+        return fileDtlsMapper.updateImageTyCodeByFileNoAndSn(FileDtlsEntity
+            .builder()
+                .imageTyCode(fileDtlsInDto.getImageTyCode())
+                .changeMberNo(fileDtlsInDto.getChangeMberNo())
+                .fileNo(fileDtlsInDto.getFileNo())
+                .sn(fileDtlsInDto.getSn())
+            .build());
+    }
+
+    /**
+     * 파일번호로 사용여부 'N' 변경
+     * @param changeMberNo
+     * @param fileNo
+     */
+    public int chgFileDtlsByFileNo(String changeMberNo, String fileNo) {
+        return fileDtlsMapper.updateFileDtlsByFileNo(changeMberNo, fileNo);
+    }
+
+    /**
+     * 파일번호와 순번으로 사용여부 'N' 변경
+     * @param fileDtlsInDto
+     * @return
+     */
+    public int chgFileDtlsByFileNoAndSn(FileDtlsInDto fileDtlsInDto) {
+        return fileDtlsMapper.updateFileDtlsByFileNoAndSn(FileDtlsEntity
+                .builder()
+                    .fileNo(fileDtlsInDto.getFileNo())
+                    .sn(fileDtlsInDto.getSn())
+                    .changeMberNo(fileDtlsInDto.getChangeMberNo())
+                .build());
+    }
+
+    /**
+     * 최종 순번 조회
+     * @param fileNo
+     * @return
+     */
+    public FileDtlsOutDto getNextSnByFileNo(String fileNo) {
+        FileDtlsEntity fileDtlsEntity = fileDtlsMapper.selectNextSnByFileNo(fileNo);
+        if(fileDtlsEntity == null) {
+            return null;
+        }
+
+        return FileDtlsOutDto
+                .builder()
+                    .fileNo(fileDtlsEntity.getFileNo())
+                    .sn(fileDtlsEntity.getSn())
+                .build();
     }
 }
 

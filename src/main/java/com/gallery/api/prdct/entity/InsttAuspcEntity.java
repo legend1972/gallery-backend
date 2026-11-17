@@ -55,6 +55,9 @@ public class InsttAuspcEntity {
     // 홈페이지
     private String hmpg;
 
+    // 사용여부
+    private String useAt;
+
     // 생성회원번호
     private String creatMberNo;
 
