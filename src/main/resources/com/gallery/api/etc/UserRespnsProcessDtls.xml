@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.gallery.api.prdct.mapper.UserRespnsProcessDtlsMapper">
+    <select id="selectCntByTrgetMberNoAndEtc" parameterType="string" resultType="int">
+        select count(*)
+        from user_respns_process_dtls
+        where trget_mber_no = #{trgetMberNo}
+        and heart_process_code = #{heartProcessCode}
+        and user_respns_code = #{userRespnsCode}
+        and (trget_idntfr::jsonb ->> 'prdctListNo') = #{prdctListNo}
+        and (trget_idntfr::jsonb ->> 'prdctNo') = #{prdctNo}
+        and (trget_idntfr::jsonb ->> 'mberNo') = #{mberNo}
+        and end_dt > current_timestamp
+    </select>
+</mapper>

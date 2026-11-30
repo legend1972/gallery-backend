@@ -1,5 +1,9 @@
 package com.gallery.api.ntcn.service;
 
+import java.util.List;
+
+import org.apache.ibatis.type.NClobTypeHandler;
+import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
 
 import com.gallery.api.ntcn.dto.out.NtcnTyOutDto;
@@ -49,5 +53,23 @@ public class NtcnTyService {
                     .changeMberNo(ntcnTyEntity.getChangeMberNo())
                     .changeDt(ntcnTyEntity.getChangeDt())
                 .build();
+    }
+
+    /**
+     * 알림유형 리스트 조회
+     * @param ntcnCtgryCode
+     * @param eventTyCode
+     * @return
+     */
+    public List<NtcnTyOutDto> getListNtcnTyByCode(String ntcnCtgryCode, String eventTyCode) {
+        return ntcnTyMapper.selectListNtcnTyByCode(ntcnCtgryCode, eventTyCode)
+            .stream()
+            .map(ntcnTy -> {
+                NtcnTyOutDto outDto = new NtcnTyOutDto();
+                BeanUtils.copyProperties(ntcnTy, outDto);
+
+                return outDto;
+            })
+            .toList();
     }
 }

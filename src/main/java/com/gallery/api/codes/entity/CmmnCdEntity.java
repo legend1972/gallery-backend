@@ -15,7 +15,7 @@ public class CmmnCdEntity {
     private String groupCode;
     private String code;
     private String codeNm;
-    private String sn;
+    private Integer sn;
     private String rm;
     private String refer1;
     private String refer2;

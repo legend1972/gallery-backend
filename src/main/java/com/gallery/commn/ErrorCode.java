@@ -41,7 +41,10 @@ public enum ErrorCode {
     NTCN_TY_NOT_FOUND(HttpStatus.NOT_FOUND, "알림유형에 조회되는 대상이 없습니다. 확인하세요."),
     PRDCT_ACT_NOT_FOUND(HttpStatus.NOT_FOUND, "작품활동에 조회되는 대상이 없습니다. 확인하세요."),
     INSTT_AUSPC_NOT_FOUND(HttpStatus.NOT_FOUND, "기관주최에 조회되는 대상이 없습니다. 확인하세요."),
-    ESSNTL_NOT_FOUND(HttpStatus.NOT_FOUND, "필수값이 없습니다. 확인하세요.");
+    ESSNTL_NOT_FOUND(HttpStatus.NOT_FOUND, "필수값이 없습니다. 확인하세요."),
+    PRDCT_LIST_NOT_FOUND(HttpStatus.NOT_FOUND, "작품목록에 조회되는 대상이 없습니다. 확인하세요."),
+    TAG_NOT_FOUND(HttpStatus.NOT_FOUND, "태그에 조회되는 대상이 없습니다. 확인하세요."),
+    NTCN_INFO_NOT_FOUND(HttpStatus.NOT_FOUND, "알림정보에 조회되는 대상이 없습니다. 확인하세요.");
 
     private final HttpStatus httpStatus;
     private final String message;

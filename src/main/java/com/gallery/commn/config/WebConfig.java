@@ -7,13 +7,13 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 import com.gallery.commn.interceptor.LoginCheckInterceptor;
 
+import lombok.RequiredArgsConstructor;
+
 @Configuration
+@RequiredArgsConstructor 
 public class WebConfig implements WebMvcConfigurer {
     private final LoginCheckInterceptor loginCheckInterceptor;
 
-    public WebConfig(LoginCheckInterceptor loginCheckInterceptor) {
-        this.loginCheckInterceptor = loginCheckInterceptor;
-    }
     /**
      * 프론트와 백엔드 주소가 서로 다르면 withCredentials 설정
      * CORS 설정 시 credentials를 허용

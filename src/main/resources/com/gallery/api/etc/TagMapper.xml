@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.gallery.api.etc.mapper.TagMapper">
+    <select id="selectTagByKey" parameterType="com.gallery.api.etc.entity.TagEntity" resultType="com.gallery.api.etc.entity.TagEntity">
+        select TAG_NO,
+                SN,
+                TAG_NM,
+                CREAT_MBER_NO,
+                CREAT_DT,
+                CHANGE_MBER_NO,
+                CHANGE_DT
+        from tag
+        where tag_no = #{tagNo}
+        and sn = ${sn}
+    </select>
+
+    <select id="selectListTagByTagNo" parameterType="string" resultType="com.gallery.api.etc.entity.TagEntity">
+        select TAG_NO,
+                SN,
+                TAG_NM,
+                CREAT_MBER_NO,
+                CREAT_DT,
+                CHANGE_MBER_NO,
+                CHANGE_DT
+        from tag
+        where tag_no = #{tagNo}
+        order by sn asc
+    </select>
+
+    <insert id="insertTag" parameterType="com.gallery.api.etc.dto.TagBindingDto">
+        <selectKey
+            keyProperty="tagNo"
+            resultType="string"
+            order="BEFORE"
+        >
+            select 'TGN' || lpad(nextval('TAG_NO')::text, 9, '0')
+        </selectKey>
+        insert into tag
+        (
+            TAG_NO,
+            SN,
+            TAG_NM,
+            CREAT_MBER_NO,
+            CREAT_DT,
+            CHANGE_MBER_NO,
+            CHANGE_DT
+        ) values
+        <foreach collection="tagInDtoList" item="item" separator=",">
+            (
+                #{tagNo},
+                #{item.sn},
+                #{item.tagNm},
+                #{item.creatMberNo},
+                CURRENT_TIMESTAMP,
+                #{item.changeMberNo},
+                CURRENT_TIMESTAMP
+            )
+        </foreach>
+    </insert>
+
+    <delete id="deleteTagByTagNo" parameterType="string">
+        delete from tag where tag_no = #{tagNo}
+    </delete>
+</mapper>

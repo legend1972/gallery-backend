@@ -15,7 +15,8 @@ import org.springframework.cache.annotation.EnableCaching;
 	"com.gallery.api.file.mapper",
 	"com.gallery.api.ntcn.mapper",
 	"com.gallery.api.jdgmn.mapper",
-	"com.gallery.api.prdct.mapper"
+	"com.gallery.api.prdct.mapper",
+	"com.gallery.api.etc.mapper"
 })
 public class BackendApplication {
 

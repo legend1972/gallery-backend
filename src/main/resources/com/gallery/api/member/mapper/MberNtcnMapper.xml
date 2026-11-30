@@ -47,11 +47,19 @@
 
     <select id="selectCntMberNtcnByMberNo" parameterType="string" resultType="int">
         select count(*)
-          from mber_ntcn
-         where mber_no = #{mberNo}
-           and redng_at = #{redngAt}
-           and use_at = 'Y'
-           and ntcn_end_dt >= CURRENT_TIMESTAMP
+        from mber_ntcn a
+            , ntcn_ty b
+            , ntcn_setup_iem c
+            , mber_ntcn_iem_setup d
+        where a.mber_no = #{mberNo}
+        and a.redng_at = #{redngAt}
+        and a.use_at = 'Y'
+        and a.ntcn_end_dt >= CURRENT_TIMESTAMP
+        and a.ntcn_ty_code = b.ntcn_ty_code
+        and b.ntcn_setup_code = c.ntcn_setup_code
+        and a.mber_no = d.mber_no
+        and c.ntcn_setup_code = d.ntcn_setup_code
+        and d.aplctn_recptn_at = 'Y'
     </select>
 
     <select id="selectListMberNtcnByMberNo" resultType="com.gallery.api.member.dto.MberNtcnBindingDto">
@@ -72,6 +80,7 @@
         from mber_ntcn a
             , ntcn_ty b
             , ntcn_setup_iem c
+            , mber_ntcn_iem_setup d
         where a.mber_no = #{mberNo}
         and a.use_at = 'Y'
         <![CDATA[
@@ -79,6 +88,9 @@
         ]]>
         and a.ntcn_ty_code = b.ntcn_ty_code
         and b.ntcn_setup_code = c.ntcn_setup_code
+        and a.mber_no = d.mber_no
+        and c.ntcn_setup_code = d.ntcn_setup_code
+        and d.aplctn_recptn_at = 'Y'
         ), cnt as (
         select count(*) all_cnt
             , count(*) filter (where redng_at = 'N') noread

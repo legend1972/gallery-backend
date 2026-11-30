@@ -57,6 +57,13 @@ public class StcCommVari {
     public static final String NTCN_TY_WRITR_JDGMN_CMPL = "WRITR_JDGMN_CMPL";
     public static final String NTCN_TY_WRITR_JDGMN_REJT = "WRITR_JDGMN_REJT";
     public static final String NTCN_TY_WRITR_JDGMN_ADMIN_REQ = "WRITR_JDGMN_ADMIN_REQ";
+    public static final String NTCN_TY_ARTWORK_LIKE = "ARTWORK_LIKE";
+    public static final String NTCN_TY_FAV_ARTIST_NEW_ARTWORK = "FAV_ARTIST_NEW_ARTWORK";
+    public static final String NTCN_TY_FOLLOW_REGIST = "FOLLOW_REGIST";
+    public static final String NTCN_TY_INQUIRY_REPLY = "INQUIRY_REPLY";
+    public static final String NTCN_TY_NEW_ARTIST_REGIST = "NEW_ARTIST_REGIST";
+    public static final String NTCN_TY_NEW_EXHIBITION_OPEN = "NEW_EXHIBITION_OPEN";
+    public static final String NTCN_TY_NOTICE_REGIST = "NOTICE_REGIST";
 
     /**
      * 알림설정
@@ -78,4 +85,29 @@ public class StcCommVari {
     public static final String ROLE_ID_R0004 = "R0004";
     public static final String ROLE_ID_R0005 = "R0005";
     public static final String ROLE_ID_R0006 = "R0006";
+
+    /**
+     * 알림카테고리
+     */
+    public static final String NTCN_CTGRY_ARTWORK = "ARTWORK";
+
+    /**
+     * 이벤트유형
+     */
+    public static final String EVENT_TY_ARTWORK_REGIST = "ARTWORK_REGIST";
+
+    /**
+     * 심장처리
+     */
+    public static final String HEART_PROCESS_ARTW = "ARTW"; //작품
+    public static final String HEART_PROCESS_CMNT = "CMNT"; //댓글
+    public static final String HEART_PROCESS_ARTS = "ARTS"; //작가
+
+    /**
+     * 사용자반응
+     */
+    public static final String USER_RESPNS_LIKE = "LIKE"; //좋아요
+    public static final String USER_RESPNS_RCMD = "RCMD"; //추천하기
+    public static final String USER_RESPNS_FLLW = "FLLW"; //팔로우
+
 }

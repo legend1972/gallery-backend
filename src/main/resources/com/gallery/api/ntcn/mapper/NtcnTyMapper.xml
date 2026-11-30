@@ -6,26 +6,56 @@
 <mapper namespace="com.gallery.api.ntcn.mapper.NtcnTyMapper">
   <select id="selectNtcnTyByNtcnTyCode" parameterType="string" resultType="com.gallery.api.ntcn.entity.NtcnTyEntity">
         select ntcn_ty_code
-             , ntcn_setup_code
-             , ntcn_ty_nm
-             , event_ty_code
-             , sttus_code
-             , recptn_trget_ty_code
-             , sj_tmpl
-             , cn_tmpl
-             , trget_ty_code
-             , aplctn_recptn_use_at
-             , email_recptn_use_at
-             , sms_recptn_use_at
-             , ntcn_pd
-             , use_at
-             , creat_mber_no
-             , creat_dt
-             , change_mber_no
-             , change_dt
+            , ntcn_setup_code
+            , ntcn_ty_nm
+            , event_ty_code
+            , sttus_code
+            , recptn_trget_ty_code
+            , sj_tmpl
+            , cn_tmpl
+            , trget_ty_code
+            , aplctn_recptn_use_at
+            , email_recptn_use_at
+            , sms_recptn_use_at
+            , ntcn_pd
+            , use_at
+            , creat_mber_no
+            , creat_dt
+            , change_mber_no
+            , change_dt
           from ntcn_ty
          where ntcn_ty_code = #{ntcnTyCode}
            and ntcn_setup_codE = #{ntcnSetupCode}
            and use_at = 'Y'
+  </select>
+
+  <select id="selectListNtcnTyByCode" parameterType="string" resultType="com.gallery.api.ntcn.entity.NtcnTyEntity">
+    select b.ntcn_ty_code
+          , b.ntcn_setup_code
+          , b.ntcn_ty_nm
+          , b.event_ty_code
+          , b.sttus_code
+          , b.recptn_trget_ty_code
+          , b.sj_tmpl
+          , b.cn_tmpl
+          , b.trget_ty_code
+          , b.aplctn_recptn_use_at
+          , b.email_recptn_use_at
+          , b.sms_recptn_use_at
+          , b.ntcn_pd
+          , b.use_at
+          , b.creat_mber_no
+          , b.creat_dt
+          , b.change_mber_no
+          , b.change_dt
+      from ntcn_setup_iem a
+        , ntcn_ty b
+    where a.ntcn_ctgry_code = #{ntcnCtgryCode}
+      and a.use_at = 'Y'
+      and a.dflt_aplctn_recptn_at = 'Y'
+      and a.ntcn_setup_code = b.ntcn_setup_code
+      and b.event_ty_code = #{eventTyCode}
+      and b.aplctn_recptn_use_at = 'Y'
+      and b.use_at = 'Y'
   </select>
 </mapper>

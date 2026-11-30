@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.gallery.api.ntcn.mapper.NtcnInfoMapper">
+    <insert id="insertNtcnInfo" parameterType="com.gallery.api.ntcn.entity.NtcnInfoEntity">
+        insert into ntcn_info
+        (
+            NTCN_NO,
+            NTCN_TY_CODE,
+            SJ,
+            CN,
+            TRGET_MBER_NO,
+            TRGET_TY_CODE,
+            TRGET_IDNTFR,
+            NTCN_END_DT,
+            REGIST_DT,
+            USE_AT,
+            CREAT_MBER_NO,
+            CREAT_DT,
+            CHANGE_MBER_NO,
+            CHANGE_DT
+        ) values (
+            'NCN' || lpad(nextval('NTCN_NO')::text, 9, '0'),
+            #{ntcnTyCode},
+            #{sj},
+            #{cn},
+            #{trgetMberNo},
+            #{trgetTyCode},
+            #{trgetIdntfr},
+            #{ntcnEndDt},
+            CURRENT_TIMESTAMP,
+            #{useAt},
+            #{creatMberNo},
+            CURRENT_TIMESTAMP,
+            #{changeMberNo},
+            CURRENT_TIMESTAMP
+        )
+    </insert>
+
+    <update id="updateNtcnInfoByTrgetMberNo" parameterType="string">
+        update ntcn_info
+        set use_at = 'N',
+            change_mber_no = #{changeMberNo}
+        where trget_mber_no = #{trgetMberNo}
+        and (trget_idntfr::jsonb ->> 'prdctListNo') = #{prdctListNo}
+        and (trget_idntfr::jsonb ->> 'prdctNo') = #{prdctNo}
+        and (trget_idntfr::jsonb ->> 'mberNo') = #{mberNo}
+    </update>
+</mapper>
