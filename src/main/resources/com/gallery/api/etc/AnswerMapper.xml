@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.gallery.api.etc.mapper.AnswerMapper">
+    <select id="selectListAnswerByPrdctListNoAndEtc" resultType="com.gallery.api.etc.entity.AnswerEntity">
+        select ANSWER_NO,
+                MBER_NO,
+                PRDCT_LIST_NO,
+                PRDCT_NO,
+                ANSWER_MBER_NO,
+                ANSWER_CN,
+                WRITNG_DT,
+                ANSWER_STTUS_CODE,
+                CREAT_MBER_NO,
+                CREAT_DT,
+                CHANGE_MBER_NO,
+                CHANGE_DT
+        from answer a
+        where a.MBER_NO = #{dto.mberNo}
+        and a.PRDCT_LIST_NO = #{dto.prdctListNo}
+        and a.PRDCT_NO = #{dto.prdctNo}
+        and a.ANSWER_STTUS_CODE = #{dto.answerSttusCode}
+        and not exists (select 'X'
+                        from user_respns_process_dtls b
+                        where b.mber_no = #{dto2.mberNo}
+                        and a.answer_mber_no = b.trget_mber_no
+                        and (a.answer_no = b.trget_idntfr::JSONB ->> 'answerNo' or b.trget_idntfr is null)
+                        and b.heart_process_code = #{dto2.heartProcessCode}
+                        and b.user_respns_code = #{dto2.userRespnsCode}
+                        and b.end_dt > current_timestamp
+                        and b.begin_dt >= a.writng_dt)
+        order by a.ANSWER_NO desc
+    </select>
+
+    <insert id="insertAnswer" parameterType="com.gallery.api.etc.entity.AnswerEntity">
+        INSERT INTO ANSWER
+        (
+            ANSWER_NO,
+            MBER_NO,
+            PRDCT_LIST_NO,
+            PRDCT_NO,
+            ANSWER_MBER_NO,
+            ANSWER_CN,
+            WRITNG_DT,
+            ANSWER_STTUS_CODE,
+            CREAT_MBER_NO,
+            CREAT_DT,
+            CHANGE_MBER_NO,
+            CHANGE_DT
+        )
+        VALUES
+        (
+            'ANN' || lpad(nextval('answer_no')::text, 9, '0'),
+            #{mberNo},
+            #{prdctListNo},
+            #{prdctNo},
+            #{answerMberNo},
+            #{answerCn},
+            CURRENT_TIMESTAMP,
+            #{answerSttusCode},
+            #{creatMberNo},
+            CURRENT_TIMESTAMP,
+            #{changeMberNo},
+            CURRENT_TIMESTAMP
+        )
+    </insert>
+
+    <select id="selectAnswerByAnswerNo" parameterType="string" resultType="com.gallery.api.etc.entity.AnswerEntity">
+        select ANSWER_NO,
+                MBER_NO,
+                PRDCT_LIST_NO,
+                PRDCT_NO,
+                ANSWER_MBER_NO,
+                ANSWER_CN,
+                WRITNG_DT,
+                ANSWER_STTUS_CODE,
+                CREAT_MBER_NO,
+                CREAT_DT,
+                CHANGE_MBER_NO,
+                CHANGE_DT
+        from answer
+        where ANSWER_NO = #{answerNo}
+    </select>
+
+    <update id="updateAnswerByAnswerNo" parameterType="com.gallery.api.etc.entity.AnswerEntity">
+        update answer
+        set 
+        <if test="answerCn != null and answerCn != ''">
+            answer_cn = #{answerCn},
+        </if>
+        <if test="answerSttusCode != null and answerSttusCode != ''">
+            answer_sttus_code = #{answerSttusCode},
+        </if>
+            change_mber_no = #{changeMberNo},
+            change_dt = CURRENT_TIMESTAMP
+        where answer_no = #{answerNo}
+    </update>
+
+    <select id="selectListAnswerByAnswerMberNoAndEtc" parameterType="string" resultType="com.gallery.api.etc.entity.AnswerEntity">
+        select ANSWER_NO,
+                MBER_NO,
+                PRDCT_LIST_NO,
+                PRDCT_NO,
+                ANSWER_MBER_NO,
+                ANSWER_CN,
+                WRITNG_DT,
+                ANSWER_STTUS_CODE,
+                CREAT_MBER_NO,
+                CREAT_DT,
+                CHANGE_MBER_NO,
+                CHANGE_DT
+        from answer
+        where ANSWER_MBER_NO = #{answerMberNo}
+        and ANSWER_STTUS_CODE = #{answerSttusCode}
+        order by WRITNG_DT desc
+    </select>
+</mapper>

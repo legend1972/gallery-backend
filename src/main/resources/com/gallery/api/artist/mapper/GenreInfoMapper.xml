@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.gallery.api.artist.mapper.GenreInfoMapper">
+    <select id="selectListGenreInfoByMberNo" parameterType="string" resultType="com.gallery.api.artist.entity.GenreInfoEntity">
+        select genre_no,
+                sn,
+                mber_no,
+                genre_code,
+                creat_mber_no,
+                creat_dt,
+                change_mber_no,
+                change_dt
+        from genre_info
+        where mber_no = #{mberNo}
+        order by sn asc
+    </select>
+
+    <insert id="insertListGenreInfo" parameterType="com.gallery.api.artist.dto.GenreInfoBindingDto">
+        <selectKey keyProperty="genreNo"
+            resultType="string"
+            order="BEFORE"
+        >
+            select 'GNN' || lpad(nextval('genre_no')::text, 9, '0')
+        </selectKey>
+        insert into genre_info
+        (
+            genre_no,
+            sn,
+            mber_no,
+            genre_code,
+            creat_mber_no,
+            creat_dt,
+            change_mber_no,
+            change_dt
+        ) values
+        <foreach collection="genreList" item="item" separator=",">
+        (
+            #{genreNo},
+            #{item.sn},
+            #{item.mberNo},
+            #{item.genreCode},
+            #{item.creatMberNo},
+            current_timestamp,
+            #{item.changeMberNo},
+            current_timestamp
+        )
+        </foreach>
+    </insert>
+
+    <delete id="deleteListGenreInfo" parameterType="string">
+        delete from genre_info where mber_no = #{mberNo}
+    </delete>
+</mapper>

@@ -24,4 +24,6 @@ public interface PrdctActMapper {
     PrdctActEntity selectPrdctActByPrdctActNoAndSnAndMberNo(PrdctActEntity prdctActEntity);
 
     List<PrdctActEntity> selectListPrdctActByMberNo(@Param("mberNo") String mberNo);
+
+    List<PrdctActEntity> selectListPrdctActByCodeAndMberNo(@Param("groupCode") String groupCode, @Param("rm") String rm, @Param("mberNo") String mberNo);
 }

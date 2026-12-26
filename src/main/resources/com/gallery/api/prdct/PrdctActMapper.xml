@@ -185,4 +185,34 @@
         and use_at = 'Y'
         order by PRDCT_ACT_NO asc, PRDCT_SN desc
     </select>
+
+    <select id="selectListPrdctActByCodeAndMberNo" parameterType="string" resultType="com.gallery.api.prdct.entity.PrdctActEntity">
+        select b.PRDCT_ACT_NO,
+            b.PRDCT_SN,
+            b.MBER_NO,
+            b.ACT_TY_CODE,
+            b.ACT_NM,
+            b.ACT_BGNDE,
+            b.ACT_ENDDE,
+            b.ACT_PLACE,
+            b.REPRSNT_PRDCT_FILE_NO,
+            b.ACT_INTRCN,
+            b.OTHBC_AT,
+            b.ACT_TY_FILE_NO,
+            b.USE_AT,
+            b.CREAT_MBER_NO,
+            b.CREAT_DT,
+            b.CHANGE_MBER_NO,
+            b.CHANGE_DT
+        from cmmn_cd a
+            , prdct_act b
+        where a.group_code = #{groupCode}
+        <if test="rm != null and rm != ''">
+            and a.rm = #{rm}
+        </if>
+        and a.use_at = 'Y'
+        and a.code = b.act_ty_code
+        and b.mber_no = #{mberNo}
+        and b.use_at = 'Y'
+    </select>
 </mapper>

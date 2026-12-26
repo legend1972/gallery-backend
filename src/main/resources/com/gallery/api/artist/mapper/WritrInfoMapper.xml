@@ -66,12 +66,12 @@
 
     <update id="updateWritrInfoByMberNo" parameterType="com.gallery.api.artist.entity.WritrInfoEntity">
         update WRITR_INFO
-           set WRITR_FILE_NO = coalesce(nullif(#{writrFileNo}, ''), WRITR_FILE_NO)
-             , REPRSNT_PRDCT_FILE_NO = coalesce(nullif(#{reprsntPrdctFileNo}, ''), REPRSNT_PRDCT_FILE_NO)
-             , JDGMN_NO = coalesce(nullif(#{jdgmnNo}, ''), JDGMN_NO)
-             , change_mber_no = #{changeMberNo}
-             , change_dt = CURRENT_TIMESTAMP
-         where mber_no = #{mberNo}
+            set WRITR_FILE_NO = coalesce(nullif(#{writrFileNo}, ''), WRITR_FILE_NO)
+                , REPRSNT_PRDCT_FILE_NO = coalesce(nullif(#{reprsntPrdctFileNo}, ''), REPRSNT_PRDCT_FILE_NO)
+                , JDGMN_NO = coalesce(nullif(#{jdgmnNo}, ''), JDGMN_NO)
+                , change_mber_no = #{changeMberNo}
+                , change_dt = CURRENT_TIMESTAMP
+            where mber_no = #{mberNo}
     </update>
 
     <select id="selectWritrInfoByGnrlMberNo" parameterType="string" resultType="com.gallery.api.artist.entity.WritrInfoEntity">
@@ -104,22 +104,39 @@
 
     <update id="updateWritrBassInfoByMberNo" parameterType="com.gallery.api.artist.entity.WritrInfoEntity">
         update writr_info
-           set nm = #{nm}
-             , act_code = #{actCode}
-             , act_area = #{actArea}
-             , telno    = #{telno}
-             , self_intrcn = #{selfIntrcn}
-             , prdct_nm = #{prdctNm}
-             , mnfct_year = #{mnfctYear}
-             , prdct_dc = #{prdctDc}
-             , change_mber_no = #{changeMberNo}
-             , change_dt = CURRENT_TIMESTAMP
-         where mber_no = #{mberNo}
+        set 
+            <if test="nm != null and nm != ''">
+                nm = #{nm},
+            </if>
+            <if test="actCode != null and actCode != ''">
+                act_code = #{actCode},
+            </if>
+            <if test="actArea != null and actArea != ''">
+                act_area = #{actArea},
+            </if>
+            <if test="telno != null and telno != ''">
+                telno    = #{telno},
+            </if>
+            <if test="selfIntrcn != null and selfIntrcn != ''">
+                self_intrcn = #{selfIntrcn},
+            </if>
+            <if test="prdctNm != null and prdctNm != ''">
+                prdct_nm = #{prdctNm},
+            </if>
+            <if test="mnfctYear != null and mnfctYear != ''">
+                mnfct_year = #{mnfctYear},
+            </if>
+            <if test="prdctDc != null and prdctDc != ''">
+                prdct_dc = #{prdctDc},
+            </if>
+                change_mber_no = #{changeMberNo},
+                change_dt = CURRENT_TIMESTAMP
+        where mber_no = #{mberNo}
     </update>
 
     <select id="selectListWritrJdgmnInfoByNm" resultType="com.gallery.api.artist.dto.WritrJdgmnInfoBindingDto">
             with result as (
-           select a.mber_no
+        select a.mber_no
                 , a.rqstdt
                 , a.nm
                 , b.email
@@ -190,32 +207,34 @@
     </select>
 
     <select id="selectWritrInfoByMberNo" parameterType="string" resultType="com.gallery.api.artist.entity.WritrInfoEntity">
-        select a.mber_no
-             , a.gnrl_mber_no
-             , a.nm
-             , a.act_area
-             , a.self_intrcn
-             , a.writr_file_no
-             , a.reprsnt_prdct_file_no
-             , a.prdct_nm
-             , a.mnfct_year
-             , a.prdct_dc
-             , a.rqstdt
-             , a.jdgmn_sttus_code
-             , a.jdgmn_sttus_change_dt
-             , a.jdgmn_no
-             , a.jdgmn_opinion
-             , a.jdgmn_sumry
-             , a.mber_sttus_code
-             , a.creat_mber_no
-             , a.creat_dt
-             , a.change_mber_no
-             , a.change_dt
-          from writr_info a
-         where a.mber_no = #{mberNo}
-         <if test="mberSttusCode != null and mberSttusCode != ''">
-           and a.mber_sttus_code = #{mberSttusCode}
-         </if>
+        select MBER_NO
+            , GNRL_MBER_NO
+            , NM
+            , ACT_CODE
+            , ACT_AREA
+            , TELNO
+            , SELF_INTRCN
+            , WRITR_FILE_NO
+            , REPRSNT_PRDCT_FILE_NO
+            , PRDCT_NM
+            , MNFCT_YEAR
+            , PRDCT_DC
+            , RQSTDT
+            , JDGMN_STTUS_CODE
+            , JDGMN_STTUS_CHANGE_DT
+            , JDGMN_NO
+            , JDGMN_OPINION
+            , JDGMN_SUMRY
+            , MBER_STTUS_CODE
+            , CREAT_MBER_NO
+            , CREAT_DT
+            , CHANGE_MBER_NO
+            , CHANGE_DT
+        from writr_info a
+        where a.mber_no = #{mberNo}
+        <if test="mberSttusCode != null and mberSttusCode != ''">
+        and a.mber_sttus_code = #{mberSttusCode}
+        </if>
     </select>
 
     <update id="updateWritrJdgmnInfoByMberNo">

@@ -1,12 +1,11 @@
 package com.gallery.api.member.controller;
 
-import com.gallery.api.file.dto.out.FileDtlsOutDto;
-import com.gallery.api.file.service.FileDtlsService;
-
 import java.util.ArrayList;
 import java.util.List;
 
 import org.apache.commons.lang3.Strings;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -17,6 +16,9 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.gallery.api.artist.dto.out.WritrInfoOutDto;
 import com.gallery.api.artist.service.WritrInfoService;
+import com.gallery.api.common.ArtistService;
+import com.gallery.api.file.dto.out.FileDtlsOutDto;
+import com.gallery.api.file.service.FileDtlsService;
 import com.gallery.api.member.dto.MberNtcnBindingDto;
 import com.gallery.api.member.dto.MberNtcnBindingOutDto;
 import com.gallery.api.member.dto.out.MberInfoOutDto;
@@ -42,6 +44,10 @@ public class MberNtcnController {
 
     private final MberInfoService mberInfoService;
 
+    private final ArtistService artistService;
+
+    private static Logger logger = LoggerFactory.getLogger(MberNtcnController.class);
+
     /**
      * 읽지 않은 회원알림 건수 조회
      * @param session
@@ -58,10 +64,16 @@ public class MberNtcnController {
             ResponseEntity.ok(ApiResponse.success(cnt));
         } else {
             /******************************
+             * 작가회원인 경우 작가회원번호 리턴, 그렇지 않으면 일반회원번호 리턴
+             ******************************/
+            String mberNo = artistService.getMberNo(mberInfoOutDto.getMberNo(), mberInfoOutDto.getMberSbscrbTyCode());
+            
+            /******************************
              * 읽지 않은 회원알림 건수 조회
              ******************************/
-            mberNtcnService.getCntMberNtcnByMberNo(mberInfoOutDto.getMberNo(), "N");
+            cnt = mberNtcnService.getCntMberNtcnByMberNo(mberNo, "N");
         }
+
         return ResponseEntity.ok(ApiResponse.success(cnt));
     }
 
@@ -91,6 +103,12 @@ public class MberNtcnController {
         }
         
         String gnrlMberNo = mberInfoOutDto.getMberNo(); //일반회원번호
+
+        /******************************
+         * 작가회원인 경우 작가회원번호 리턴, 그렇지 않으면 일반회원번호 리턴
+         ******************************/
+        String mberNo = artistService.getMberNo(mberInfoOutDto.getMberNo(), mberInfoOutDto.getMberSbscrbTyCode());
+
         // String mberSbscrbTyCode = mberInfoOutDto.getMberSbscrbTyCode(); //회원가입유형코드
         // String mberNo = ""; //작가회원번호
         // if(ObjectUtils.nullSafeEquals(StcCommVari.MBER_SBSCRB_TY_ARTS, mberSbscrbTyCode)) {
@@ -109,7 +127,7 @@ public class MberNtcnController {
         /******************************
          * 알림 리스트 정보 조회
          ******************************/
-        List<MberNtcnBindingDto> mberNtcnBindingDtoList = mberNtcnService.getListMberNtcnByMberNo(gnrlMberNo, ntcnCtgryCode, size, offset);
+        List<MberNtcnBindingDto> mberNtcnBindingDtoList = mberNtcnService.getListMberNtcnByMberNo(mberNo, ntcnCtgryCode, size, offset);
 
         MberNtcnBindingOutDto mberNtcnBindingOutDto = new MberNtcnBindingOutDto();
         if(mberNtcnBindingDtoList.size() > 0) {
@@ -123,18 +141,23 @@ public class MberNtcnController {
                     if(Strings.CS.contains(mberNtcnBindingDto.getTrgetTyCode(), "ARTIST")) {
                         String trgetNo = mberNtcnBindingDto.getTrgetNo();
     
+                        /******************************
+                         * 작가 정보 조회
+                         ******************************/
                         WritrInfoOutDto writrInfoOutDto = writrInfoService.getWritrInfoByMberNo(trgetNo, null);
                         String email = mberInfoService.getMberInfoByMberNo(gnrlMberNo).getEmail();
                         
-                        FileDtlsOutDto reprsntPrdctFileDtlsOutDto = fileDtlsService.getListFileDtlsByFileNo(writrInfoOutDto.getReprsntPrdctFileNo()).get(0);
-                        StringBuilder sb = new StringBuilder();
-                        sb.append("/api/file/");
-                        sb.append(reprsntPrdctFileDtlsOutDto.getFileNo());
-                        sb.append("/");
-                        sb.append(reprsntPrdctFileDtlsOutDto.getSn());
+                        // FileDtlsOutDto reprsntPrdctFileDtlsOutDto = fileDtlsService.getListFileDtlsByFileNo(writrInfoOutDto.getReprsntPrdctFileNo()).get(0);
+                        // StringBuilder sb = new StringBuilder();
+                        // sb.append("/api/file/");
+                        // sb.append(reprsntPrdctFileDtlsOutDto.getFileNo());
+                        // sb.append("/");
+                        // sb.append(reprsntPrdctFileDtlsOutDto.getSn());
     
-                        mberNtcnBindingDto.setFileUrl(sb.toString());
+                        mberNtcnBindingDto.setFileUrl(fileDtlsService.getList(writrInfoOutDto.getReprsntPrdctFileNo()).get(0).getFileUrl());
                         mberNtcnBindingDto.setEmail(email);
+                    } else if(Strings.CS.contains(mberNtcnBindingDto.getTrgetTyCode(), "ARTWORK")) {
+                        //SJH 향후 개발
                     }
     
                     list.add(mberNtcnBindingDto);

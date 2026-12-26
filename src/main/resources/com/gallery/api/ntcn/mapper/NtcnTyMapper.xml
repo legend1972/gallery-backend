@@ -24,9 +24,14 @@
             , change_mber_no
             , change_dt
           from ntcn_ty
-         where ntcn_ty_code = #{ntcnTyCode}
-           and ntcn_setup_codE = #{ntcnSetupCode}
-           and use_at = 'Y'
+          where 1=1
+          <if test="ntcnTyCode != null and ntcnTyCode != ''">
+            and ntcn_ty_code = #{ntcnTyCode}
+          </if>
+          <if test="ntcnSetupCode != null and ntcnSetupCode != ''">
+            and ntcn_setup_codE = #{ntcnSetupCode}
+          </if>
+            and use_at = 'Y'
   </select>
 
   <select id="selectListNtcnTyByCode" parameterType="string" resultType="com.gallery.api.ntcn.entity.NtcnTyEntity">

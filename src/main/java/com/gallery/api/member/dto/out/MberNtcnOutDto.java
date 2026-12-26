@@ -19,6 +19,7 @@ public class MberNtcnOutDto {
     private String cn;
     private String trgetTyCode;
     private String trgetNo;
+    private String trgetIdntfr;
     private String redngAt;
     private LocalDateTime redngDt;
     private LocalDateTime ntcnEndDt;

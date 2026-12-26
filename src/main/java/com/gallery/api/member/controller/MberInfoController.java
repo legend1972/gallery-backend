@@ -15,6 +15,8 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.gallery.api.artist.dto.out.WritrInfoOutDto;
 import com.gallery.api.artist.service.WritrInfoService;
+import com.gallery.api.file.dto.out.FileDtlsOutDto;
+import com.gallery.api.file.service.FileDtlsService;
 import com.gallery.api.member.dto.MberInfoMeBindingOutDto;
 import com.gallery.api.member.dto.in.MberInfoInDto;
 import com.gallery.api.member.dto.in.MberNtcnIemSetupInDto;
@@ -57,6 +59,8 @@ public class MberInfoController {
     private final MberNtcnIemSetupService mberNtcnIemSetupService;
 
     private final WritrInfoService writrInfoService;
+
+    private final FileDtlsService fileDtlsService;
 
     private static Logger logger = LoggerFactory.getLogger(MberInfoController.class);
 
@@ -258,6 +262,11 @@ public class MberInfoController {
          * 회원번호로 작가 정보가 있는지 확인
          ******************************/
         WritrInfoOutDto writrInfoOutDto = writrInfoService.getWritrInfoByGnrlMberNo(mberInfoOutDto.getMberNo());
+
+        /******************************
+         * 작가 사진 정보
+        ******************************/
+        String fileUrl = null;
         /**
          * 심사 상태가 승인이 난 견우와 아닌 경우
          */
@@ -267,6 +276,17 @@ public class MberInfoController {
              * 회원번호 조건으로 회원역할 조회
              ******************************/
             mberRoleOutDto = mberRoleService.getMberRoleByMberNo(mberNo);
+
+            if(writrInfoOutDto.getWritrFileNo() != null && !writrInfoOutDto.getWritrFileNo().isEmpty()) {
+                // StringBuffer sb = new StringBuffer();
+                // sb.append("/api/file/");
+                // sb.append(writrFileDtlsOutDto.getFileNo());
+                // sb.append("/");
+                // sb.append(writrFileDtlsOutDto.getSn());
+        
+                fileUrl = fileDtlsService.getList(writrInfoOutDto.getWritrFileNo()).get(0).getFileUrl();
+            }
+            
         } else {
             /******************************
              * 회원번호 조건으로 회원역할 조회
@@ -281,6 +301,7 @@ public class MberInfoController {
                 .mberSbscrbTyCode(mberInfoOutDto.getMberSbscrbTyCode())
                 .ncnm(mberInfoOutDto.getNcnm())
                 .roleId(mberRoleOutDto.getRoleId())
+                .fileUrl(fileUrl)
             .build()));
     }
 

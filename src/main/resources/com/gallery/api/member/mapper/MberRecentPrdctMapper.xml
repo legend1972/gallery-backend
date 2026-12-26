@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.gallery.api.member.mapper.MberRecentPrdctMapper">
+    <select id="selectMberRecentPrdctByUniqueKey" parameterType="com.gallery.api.member.entity.MberRecentPrdctEntity" resultType="com.gallery.api.member.entity.MberRecentPrdctEntity">
+        select MBER_RECENT_PRDCT_NO,
+                PRDCT_LIST_NO,
+                PRDCT_NO,
+                MBER_NO,
+                TRGET_MBER_NO,
+                LAST_INQIRE_DT,
+                INQIRE_CO,
+                CREAT_MBER_NO,
+                CREAT_DT,
+                CHANGE_MBER_NO,
+                CHANGE_DT
+        from MBER_RECENT_PRDCT
+        where PRDCT_LIST_NO = #{prdctListNo}
+        and PRDCT_NO = #{prdctNo}
+        and MBER_NO = #{mberNo}
+        and TRGET_MBER_NO = #{trgetMberNo}
+    </select>
+
+    <insert id="insertMberRecentPrdct" parameterType="com.gallery.api.member.entity.MberRecentPrdctEntity">
+        INSERT INTO MBER_RECENT_PRDCT
+            (
+                MBER_RECENT_PRDCT_NO,
+                PRDCT_LIST_NO,
+                PRDCT_NO,
+                MBER_NO,
+                TRGET_MBER_NO,
+                LAST_INQIRE_DT,
+                INQIRE_CO,
+                CREAT_MBER_NO,
+                CREAT_DT,
+                CHANGE_MBER_NO,
+                CHANGE_DT
+            )
+            VALUES
+            (
+                'MRN' || lpad(nextval('MBER_RECENT_PRDCT_NO')::text, 9, '0'),
+                #{prdctListNo},
+                #{prdctNo},
+                #{mberNo},
+                #{trgetMberNo},
+                CURRENT_TIMESTAMP,
+                1,
+                #{creatMberNo},
+                CURRENT_TIMESTAMP,
+                #{changeMberNo},
+                CURRENT_TIMESTAMP
+            )
+    </insert>
+
+    <update id="updateMberRecentPrdctByUniqueKey" parameterType="com.gallery.api.member.entity.MberRecentPrdctEntity">
+        update MBER_RECENT_PRDCT
+        set LAST_INQIRE_DT = CURRENT_TIMESTAMP,
+            INQIRE_CO = INQIRE_CO + 1,
+            CHANGE_MBER_NO = #{changeMberNo},
+            CHANGE_DT = CURRENT_TIMESTAMP
+        where PRDCT_LIST_NO = #{prdctListNo}
+        and PRDCT_NO = #{prdctNo}
+        and MBER_NO = #{mberNo}
+        and TRGET_MBER_NO = #{trgetMberNo}
+    </update>
+</mapper>

@@ -8,7 +8,6 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 
 import org.slf4j.Logger;
@@ -316,6 +315,26 @@ public class FileDtlsService {
                     .fileNo(fileDtlsEntity.getFileNo())
                     .sn(fileDtlsEntity.getSn())
                 .build();
+    }
+
+    /**
+     * 파일 URL 추가
+     * @param fileNo
+     * @return
+     */
+    public List<FileDtlsOutDto> getList(String fileNo) {
+        List<FileDtlsOutDto> list = getListFileDtlsByFileNo(fileNo);
+        for(FileDtlsOutDto fileDtlsOutDto: list) {
+            StringBuffer sb = new StringBuffer();
+            sb.append("/api/file/");
+            sb.append(fileDtlsOutDto.getFileNo());
+            sb.append("/");
+            sb.append(fileDtlsOutDto.getSn());
+
+            fileDtlsOutDto.setFileUrl(sb.toString());
+        }
+
+        return list;
     }
 }
 

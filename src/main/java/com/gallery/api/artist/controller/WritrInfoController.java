@@ -1,15 +1,17 @@
 package com.gallery.api.artist.controller;
 
-import com.gallery.api.member.service.MberInfoService;
-import com.gallery.api.member.service.MberNtcnIemSetupService;
-import com.gallery.api.member.service.MberNtcnSetupService;
-
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Objects;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.annotation.Transactional;
@@ -29,6 +31,10 @@ import com.gallery.api.artist.dto.WritrInfoBindingOutDto;
 import com.gallery.api.artist.dto.WritrJdgmnInfoBindingDto;
 import com.gallery.api.artist.dto.WritrJdgmnInfoBindingOutDto;
 import com.gallery.api.artist.dto.WritrJdgmnInfoCntDto;
+import com.gallery.api.artist.dto.WritrPrdctEtcBindingOutDto;
+import com.gallery.api.artist.dto.WritrPrdctInfoBindingOutDto;
+import com.gallery.api.artist.dto.WritrProfileBindingOutDto;
+import com.gallery.api.artist.dto.in.GenreInfoInDto;
 import com.gallery.api.artist.dto.in.WritrCareerInDto;
 import com.gallery.api.artist.dto.in.WritrInfoInDto;
 import com.gallery.api.artist.dto.in.WritrJdgmnChangeHistInDto;
@@ -37,11 +43,13 @@ import com.gallery.api.artist.dto.in.WritrUrlInDto;
 import com.gallery.api.artist.dto.out.WritrCareerOutDto;
 import com.gallery.api.artist.dto.out.WritrInfoOutDto;
 import com.gallery.api.artist.dto.out.WritrUrlOutDto;
+import com.gallery.api.artist.service.GenreInfoService;
 import com.gallery.api.artist.service.WritrCareerService;
 import com.gallery.api.artist.service.WritrInfoService;
 import com.gallery.api.artist.service.WritrJdgmnChangeHistService;
 import com.gallery.api.artist.service.WritrSttusChangeHistService;
 import com.gallery.api.artist.service.WritrUrlService;
+import com.gallery.api.common.ArtistService;
 import com.gallery.api.file.dto.in.FileDtlsInDto;
 import com.gallery.api.file.dto.out.FileDtlsOutDto;
 import com.gallery.api.file.service.FileDtlsService;
@@ -51,8 +59,18 @@ import com.gallery.api.jdgmn.service.JdgmnCeckDetailService;
 import com.gallery.api.member.dto.in.MberNtcnIemSetupInDto;
 import com.gallery.api.member.dto.in.MberNtcnSetupInDto;
 import com.gallery.api.member.dto.out.MberInfoOutDto;
+import com.gallery.api.member.service.MberInfoService;
+import com.gallery.api.member.service.MberNtcnIemSetupService;
+import com.gallery.api.member.service.MberNtcnSetupService;
 import com.gallery.api.ntcn.dto.out.NtcnTyOutDto;
 import com.gallery.api.ntcn.service.NtcnTyService;
+import com.gallery.api.prdct.dto.in.UserRespnsProcessDtlsInDto;
+import com.gallery.api.prdct.dto.out.PrdctActOutDto;
+import com.gallery.api.prdct.dto.out.PrdctListOutDto;
+import com.gallery.api.prdct.dto.out.UserRespnsProcessDtlsOutDto;
+import com.gallery.api.prdct.service.PrdctActService;
+import com.gallery.api.prdct.service.PrdctListService;
+import com.gallery.api.prdct.service.UserRespnsProcessDtlsService;
 import com.gallery.api.role.dto.in.MberRoleInDto;
 import com.gallery.api.role.dto.in.RoleInfoInDto;
 import com.gallery.api.role.dto.out.MberRoleOutDto;
@@ -72,6 +90,8 @@ import lombok.RequiredArgsConstructor;
 @RequestMapping("/api/artist")
 @RequiredArgsConstructor
 public class WritrInfoController {
+    private final PrdctActService prdctActService;
+
     private final MberInfoService mberInfoService;
 
     private final WritrInfoService writrInfoService;
@@ -84,11 +104,11 @@ public class WritrInfoController {
 
     private final FileDtlsService fileDtlsService;
 
-    // private final MberInfoService mberInfoService;
+    private final GenreInfoService genreInfoService;
 
     private final WritrJdgmnChangeHistService writrJdgmnChangeHistService;
 
-    // private final MberNtcnService mberNtcnService;
+    private final ArtistService artistService;
 
     private final RoleInfoService roleInfoService;
 
@@ -101,6 +121,16 @@ public class WritrInfoController {
     private final MberNtcnIemSetupService mberNtcnIemSetupService;
 
     private final JdgmnCeckDetailService jdgmnCeckDetailService;
+
+    private final PrdctListService prdctListService;
+
+    private final UserRespnsProcessDtlsService userRespnsProcessDtlsService;
+
+    @Value("${prdct.max-retrieve-count}")
+    private Integer prdctListMaxCnt;
+
+    @Value("${prdctact.max-retrieve-count}")
+    private Integer prdctActMaxCnt;
 
     private static Logger logger = LoggerFactory.getLogger(WritrInfoController.class);
 
@@ -266,14 +296,14 @@ public class WritrInfoController {
                 cn = ntcnTyOutDto.getCnTmpl().replace("{mberNm}", mberInfoService.getMberInfoByMberNo(gnrlMberNo).getNcnm()); //회원번호로 회원정보 조회 및 회원명 변경
                 trgetNo = mberNo;
             }
-            writrInfoService.createMberNtcn(ntcnTagetMberNo, cn, trgetNo, mberNo, ntcnTyOutDto);
+            writrInfoService.createMberNtcn(ntcnTagetMberNo, cn, trgetNo, mberNo, null, ntcnTyOutDto);
         }
 
         return ResponseEntity.ok(ApiResponse.success("작가 등록에 성공했습니다.", null));
     }
 
     /**
-     * 작가정보, 경력정보, URL정보, 작가 프로필 파일 내역, 대표 작품 파일 내역 조회 및 리턴
+     * 작가정보, 경력정보, URL정보, 장르 정보, 작가 프로필 파일 내역, 대표 작품 파일 내역 조회 및 리턴
      * @param session
      * @return
      */
@@ -312,39 +342,263 @@ public class WritrInfoController {
         List<WritrUrlOutDto> writrUrlOutDtoList = writrUrlService.getListWritrUrlByMberNo(writrMberNo);
 
         /******************************
+         * 장르 정보 리스트 조회
+         ******************************/
+        List<String> genreCodeList = genreInfoService.getListGenreInfoByMberNo(writrMberNo)
+            .stream()
+            .map((item) -> item.getGenreCode())
+            .toList();
+
+        /******************************
          * 대표 작품 파일 내역 리스트 조회. 단, 대표 작품은 파일 한개만 반영하므로 단 건 조회함.
          ******************************/
-        FileDtlsOutDto reprsntPrdctFileDtlsOutDto = fileDtlsService.getListFileDtlsByFileNo(reprsntPrdctFileNo).get(0);
+        // FileDtlsOutDto reprsntPrdctFileDtlsOutDto = fileDtlsService.getListFileDtlsByFileNo(reprsntPrdctFileNo).get(0);
+        FileDtlsOutDto reprsntPrdctFileDtlsOutDto = fileDtlsService.getList(reprsntPrdctFileNo).get(0);
 
-        StringBuffer sb = new StringBuffer();
-        sb.append("/api/file/");
-        sb.append(reprsntPrdctFileDtlsOutDto.getFileNo());
-        sb.append("/");
-        sb.append(reprsntPrdctFileDtlsOutDto.getSn());
+        // StringBuffer sb = new StringBuffer();
+        // sb.append("/api/file/");
+        // sb.append(reprsntPrdctFileDtlsOutDto.getFileNo());
+        // sb.append("/");
+        // sb.append(reprsntPrdctFileDtlsOutDto.getSn());
 
-        reprsntPrdctFileDtlsOutDto.setFileUrl(sb.toString());
+        // reprsntPrdctFileDtlsOutDto.setFileUrl(sb.toString());
 
         /******************************
          * 작가 프로필 파일 내역 리스트 조회. 단, 작가 프로필 사진은 파일 한개만 반영하므로 단 건 조회함.
          ******************************/
-        FileDtlsOutDto writrFileDtlsOutDto = fileDtlsService.getListFileDtlsByFileNo(writrFileNo).get(0);
+        FileDtlsOutDto writrFileDtlsOutDto = fileDtlsService.getList(writrFileNo).get(0);
 
-        sb.setLength(0);
-        sb.append("/api/file/");
-        sb.append(writrFileDtlsOutDto.getFileNo());
-        sb.append("/");
-        sb.append(writrFileDtlsOutDto.getSn());
+        // sb.setLength(0);
+        // sb.append("/api/file/");
+        // sb.append(writrFileDtlsOutDto.getFileNo());
+        // sb.append("/");
+        // sb.append(writrFileDtlsOutDto.getSn());
 
-        writrFileDtlsOutDto.setFileUrl(sb.toString());
+        // writrFileDtlsOutDto.setFileUrl(sb.toString());
 
         return ResponseEntity.ok(ApiResponse.success(WritrInfoBindingOutDto
             .builder()
                 .writrInfoOutDto(writrInfoOutDto)
                 .writrCareerOutDtoList(writrCareerOutDtoList)
                 .writrUrlOutDtoList(writrUrlOutDtoList)
+                .genreCodeList(genreCodeList)
                 .writrFileDtlsOutDto(writrFileDtlsOutDto)
                 .reprsntPrdctFileDtlsOutDto(reprsntPrdctFileDtlsOutDto)
             .build()));
+    }
+
+    /**
+     * 프로필 완료 시 작가정보 및 작품 리스트 제공
+     * @param session
+     * @return
+     */
+    @GetMapping("/profile/get")
+    public ResponseEntity<ApiResponse<WritrPrdctInfoBindingOutDto>> getProfile(HttpSession session) {
+        /******************************
+         * 세션 정보 취득
+         ******************************/
+        MberInfoOutDto mberInfoOutDto = (MberInfoOutDto) session.getAttribute("loginMember");
+        if(mberInfoOutDto == null) {
+            throw new CustomException(ErrorCode.SESSION_ERROR);
+        }
+        
+        /******************************
+         * 작가회원인 경우 작가회원번호 리턴, 그렇지 않으면 일반회원번호 리턴
+         ******************************/
+        String mberNo = artistService.getMberNo(mberInfoOutDto.getMberNo(), mberInfoOutDto.getMberSbscrbTyCode());
+        if(ObjectUtils.nullSafeEquals(mberInfoOutDto.getMberNo(), mberNo)) {
+            //회원번호가 같은 경우 작가가 아니므로 예외 처리함
+            throw new CustomException(ErrorCode.WRITR_NOT_FOUND);
+        }
+
+        /******************************
+         * 회원번호로 작가 정보가 있는지 확인
+         ******************************/
+        WritrInfoOutDto writrInfoOutDto = writrInfoService.getWritrInfoByMberNo(mberNo, null);
+
+        if(writrInfoOutDto == null) {
+            return ResponseEntity.ok(ApiResponse.success(null));
+        }
+
+        String writrFileNo = writrInfoOutDto.getWritrFileNo();
+
+        /******************************
+         * 작가 프로필 파일 내역 리스트 조회. 단, 작가 프로필 사진은 파일 한개만 반영하므로 단 건 조회함.
+         ******************************/
+        FileDtlsOutDto writrFileDtlsOutDto = fileDtlsService.getList(writrFileNo).get(0);
+        // StringBuffer sb = new StringBuffer();
+        // sb.setLength(0);
+        // sb.append("/api/file/");
+        // sb.append(writrFileDtlsOutDto.getFileNo());
+        // sb.append("/");
+        // sb.append(writrFileDtlsOutDto.getSn());
+
+        // writrFileDtlsOutDto.setFileUrl(sb.toString());
+
+        List<PrdctListOutDto> prdctListOutDtoList = prdctListService.getListPrdctListByMberNo(mberNo)
+            .stream()
+            .filter(Objects::nonNull)
+            .sorted(Comparator.comparing(PrdctListOutDto::getRegistDt).reversed())
+            .limit(prdctListMaxCnt)
+            .toList();
+
+        List<FileDtlsOutDto> prdctFileDtlsOutDtoList = new ArrayList<>();
+        for(PrdctListOutDto prdctListOutDto: prdctListOutDtoList) {
+            FileDtlsOutDto fileDtlsOutDto = fileDtlsService.getList(prdctListOutDto.getPrdctFileNo()).get(0);
+            // sb = new StringBuffer();
+            // sb.setLength(0);
+            // sb.append("/api/file/");
+            // sb.append(fileDtlsOutDto.getFileNo());
+            // sb.append("/");
+            // sb.append(fileDtlsOutDto.getSn());
+
+            // fileDtlsOutDto.setFileUrl(sb.toString());
+            
+            prdctFileDtlsOutDtoList.add(fileDtlsOutDto);
+        }
+
+        /******************************
+         * 작가URL 정보 리스트 중 최초 등록건 조회
+         ******************************/
+        WritrUrlOutDto writrUrlOutDto = writrUrlService.getListWritrUrlByMberNo(mberNo).stream().findFirst().orElse(null);
+
+        return ResponseEntity.ok(ApiResponse.success(WritrPrdctInfoBindingOutDto
+                .builder()
+                    .writrInfoOutDto(writrInfoOutDto)
+                    .writrFileDtlsOutDto(writrFileDtlsOutDto)
+                    .prdctFileDtlsOutDtoList(prdctFileDtlsOutDtoList)
+                    .writrUrlOutDto(writrUrlOutDto)
+                .build()
+        ));
+    }
+
+    /**
+     * 작가 프로필 정보 조회
+     * 1. 작가 정보
+     * 2. 작풀 활동 정보
+     * 3. 작가 URL 정보
+     * 4. 작품 리스트 정보
+     * 5. 작품 파일 정보
+     * 6. 작가 좋아여 건수
+     */
+    @PostMapping("/profile/me")
+    public ResponseEntity<ApiResponse<WritrProfileBindingOutDto>> getProfleMeInfo(@RequestBody WritrInfoInDto writrInfoInDto, HttpSession session) {
+        if(writrInfoInDto == null) {
+            throw new CustomException(ErrorCode.INVALID_REQUEST);
+        }
+
+        /******************************
+         * 세션 정보 취득
+         ******************************/
+        MberInfoOutDto mberInfoOutDto = (MberInfoOutDto) session.getAttribute("loginMember");
+        if(mberInfoOutDto == null) {
+            throw new CustomException(ErrorCode.SESSION_ERROR);
+        }
+        
+        /******************************
+         * 작가회원인 경우 작가회원번호 리턴, 그렇지 않으면 일반회원번호 리턴
+         ******************************/
+        String gnrlMberNo = artistService.getMberNo(mberInfoOutDto.getMberNo(), mberInfoOutDto.getMberSbscrbTyCode());
+
+        String mberNo = writrInfoInDto.getMberNo();
+
+        /******************************
+         * 작가 정보 조회
+         ******************************/
+        WritrInfoOutDto writrInfoOutDto = writrInfoService.getWritrInfoByMberNo(mberNo, null);
+
+        FileDtlsOutDto writrFileDtlsOutDto = null;
+        if(writrInfoOutDto.getWritrFileNo() != null && !writrInfoOutDto.getWritrFileNo().isEmpty()) {
+            /******************************
+             * 파일 내역 리스트 조회
+             ******************************/
+            writrFileDtlsOutDto = fileDtlsService.getList(writrInfoOutDto.getWritrFileNo()).get(0);
+            // StringBuffer sb = new StringBuffer();
+            // sb.append("/api/file/");
+            // sb.append(writrFileDtlsOutDto.getFileNo());
+            // sb.append("/");
+            // sb.append(writrFileDtlsOutDto.getSn());
+    
+            // writrFileDtlsOutDto.setFileUrl(sb.toString());
+        }
+
+        /******************************
+         * 작품활동 리스트 조회
+         ******************************/
+        List<PrdctActOutDto> prdctActOutDtoList = new ArrayList<>(
+            prdctActService.getListPrdctActByMberNo(mberNo).stream()
+                .sorted(
+                    Comparator.comparing(PrdctActOutDto::getActBgnde) //활동 시작일 오름차순 정렬
+                            .thenComparing(PrdctActOutDto::getActEndde) //시작일이 같으면 종료일 오름차순 정렬
+                            .reversed()
+                )
+                .collect(Collectors.toMap(
+                    dto -> dto.getActBgnde().getYear(), //연도별 그룹화
+                    dto -> dto, //DTO 전체 데이터 유지
+                    (first, second) -> first, //동일 연도의 첫 번째 데이터 유지
+                    LinkedHashMap::new //정렬된 데이터 순서 유지
+                ))
+                .values() //DTO 데이터만 추출
+                .stream()
+                .limit(prdctActMaxCnt)
+                .collect(Collectors.toList())
+        );
+
+        /******************************
+         * 작가URL 정보 리스트 조회
+         ******************************/
+        List<WritrUrlOutDto> writrUrlOutDtoList = writrUrlService.getListWritrUrlByMberNo(mberNo);
+
+        /******************************
+         * 회원번호로 작품목록 리스트 조회
+         ******************************/
+        List<PrdctListOutDto> prdctListOutDtoList = prdctListService.getListPrdctListByMberNo(mberNo)
+            .stream()
+            .filter(Objects::nonNull)
+            .sorted(Comparator.comparing(PrdctListOutDto::getRegistDt).reversed())
+            .limit(prdctListMaxCnt)
+            .toList();
+
+        List<FileDtlsOutDto> prdctFileDtlsOutDtoList = new ArrayList<>();
+        for(PrdctListOutDto prdctListOutDto: prdctListOutDtoList) {
+            /******************************
+             * 파일 내역 리스트 조회
+             ******************************/
+            FileDtlsOutDto fileDtlsOutDto = fileDtlsService.getList(prdctListOutDto.getPrdctFileNo()).get(0);
+            // StringBuffer sb = new StringBuffer();
+            // sb.append("/api/file/");
+            // sb.append(fileDtlsOutDto.getFileNo());
+            // sb.append("/");
+            // sb.append(fileDtlsOutDto.getSn());
+
+            // fileDtlsOutDto.setFileUrl(sb.toString());
+            
+            prdctFileDtlsOutDtoList.add(fileDtlsOutDto);
+
+            /******************************
+             * 사용자반응처리내역 작가 좋아요 조회
+             ******************************/
+            UserRespnsProcessDtlsOutDto userRespnsProcessDtlsOutDto = userRespnsProcessDtlsService.getUserRespnsProcessDtlsByTrgetMberNoAndEtc(prdctListOutDto.getMberNo(), StcCommVari.HEART_PROCESS_ARTW, StcCommVari.USER_RESPNS_LIKE, prdctListOutDto.getPrdctListNo(), prdctListOutDto.getPrdctNo(), gnrlMberNo);
+            if(userRespnsProcessDtlsOutDto != null) {
+                prdctListOutDto.setProcessDtlsNo(userRespnsProcessDtlsOutDto.getProcessDtlsNo());
+            }
+        }
+
+        /******************************
+         * 사용자반응처리내역 작가 좋아요 건수 조회
+         ******************************/
+        int artsLikeCnt = userRespnsProcessDtlsService.getArtsLikeCntByTrgetMberNoAndEtc(mberNo, StcCommVari.HEART_PROCESS_ARTW, StcCommVari.USER_RESPNS_LIKE, mberNo);
+
+        return ResponseEntity.ok(ApiResponse.success("프로필 정보 조회에 성공했습니다.", WritrProfileBindingOutDto
+                .builder()
+                    .writrInfoOutDto(writrInfoOutDto)
+                    .prdctActOutDtoList(prdctActOutDtoList)
+                    .writrUrlOutDtoList(writrUrlOutDtoList)
+                    .prdctListOutDtoList(prdctListOutDtoList)
+                    .prdctFileDtlsOutDtoList(prdctFileDtlsOutDtoList)
+                    .writrFileDtlsOutDto(writrFileDtlsOutDto)
+                    .artsLikeCnt(artsLikeCnt)
+                .build()));
     }
 
     /**
@@ -388,7 +642,7 @@ public class WritrInfoController {
             throw new CustomException(ErrorCode.MEMBER_WRITR_NO_CONFLICT);
         }
 
-        writrInfoInDto.setChangeMberNo(gnrlMberNo);
+        writrInfoInDto.setChangeMberNo(mberInfoOutDto.getMberNo());
 
         /******************************
          * 작가정보변경
@@ -404,8 +658,9 @@ public class WritrInfoController {
          * 작가 URL 등록 및 URL 번호 조회
         ******************************/
         writrUrlInDtoList.stream().forEach((dto) -> {
-            dto.setCreatMberNo(gnrlMberNo);
-            dto.setChangeMberNo(gnrlMberNo);
+            dto.setMberNo(mberNo);
+            dto.setCreatMberNo(mberInfoOutDto.getMberNo());
+            dto.setChangeMberNo(mberInfoOutDto.getMberNo());
         });
 
         writrUrlService.creatListWritrUrl(writrUrlInDtoList);
@@ -419,11 +674,40 @@ public class WritrInfoController {
          * 작가경력 등록 및 경력번호 조회
         ******************************/
         writrCareerInDtoList.stream().forEach((dto) -> {
-            dto.setCreatMberNo(gnrlMberNo);
-            dto.setChangeMberNo(gnrlMberNo);
+            dto.setMberNo(mberNo);
+            dto.setCreatMberNo(mberInfoOutDto.getMberNo());
+            dto.setChangeMberNo(mberInfoOutDto.getMberNo());
         });
 
+        /******************************
+         * 작가경력 등록 및 경력번호 조회
+        ******************************/
         writrCareerService.createWritrCarrer(writrCareerInDtoList);
+
+        /******************************
+         * 장르 정보 회원번호로 삭제
+        ******************************/
+        genreInfoService.delListGenreInfo(mberNo);
+
+        /******************************
+         * 장르 정보 리스트 등록
+        ******************************/
+        if(writrInfoBindingDto.getGenres() != null && writrInfoBindingDto.getGenres().size() > 0) {
+            List<String> genres = writrInfoBindingDto.getGenres();
+            genreInfoService.createListGenreInfo(IntStream.range(0, genres.size())
+                .mapToObj(i -> {
+                    String genreCode = genres.get(i);
+
+                    return GenreInfoInDto
+                            .builder()
+                                .sn(i + 1)
+                                .mberNo(mberNo)
+                                .genreCode(genreCode)
+                                .creatMberNo(mberInfoOutDto.getMberNo())
+                                .changeMberNo(mberInfoOutDto.getMberNo())
+                            .build();
+                }).toList());
+        }
 
         String reprsntPrdctFileNo = "";
         if(reprsntPrdctFile != null) {
@@ -471,10 +755,89 @@ public class WritrInfoController {
                 .mberNo(mberNo)
                 .writrFileNo(writrFileNo)
                 .reprsntPrdctFileNo(reprsntPrdctFileNo)
-                .changeMberNo(gnrlMberNo)
+                .changeMberNo(mberInfoOutDto.getMberNo())
             .build());
 
         return ResponseEntity.ok(ApiResponse.success("작가 정보 변경에 성공했습니다.", null));
+    }
+
+    /**
+     * 대표 작품 변경
+     * @param writrInfoInDto
+     * @param reprsntPrdctFile
+     * @param session
+     * @return
+     */
+    @PostMapping("/profile/prdct/change")
+    @Transactional
+    public ResponseEntity<ApiResponse<Void>> reprsntPrdctChange(
+        @RequestPart("writrInfoInDto") WritrInfoInDto writrInfoInDto,
+        @RequestPart(value = "reprsntPrdctFile", required = false) MultipartFile reprsntPrdctFile,
+        HttpSession session
+    ) {
+        if(writrInfoInDto == null) {
+            throw new CustomException(ErrorCode.INVALID_REQUEST);
+        }
+
+        /******************************
+         * 세션 정보 취득
+         ******************************/
+        MberInfoOutDto mberInfoOutDto = (MberInfoOutDto) session.getAttribute("loginMember");
+        if(mberInfoOutDto == null) {
+            throw new CustomException(ErrorCode.SESSION_ERROR);
+        }
+        
+        /******************************
+         * 작가회원인 경우 작가회원번호 리턴, 그렇지 않으면 일반회원번호 리턴
+         ******************************/
+        String mberNo = artistService.getMberNo(mberInfoOutDto.getMberNo(), mberInfoOutDto.getMberSbscrbTyCode());
+        if(ObjectUtils.nullSafeEquals(mberInfoOutDto.getMberNo(), mberNo)) {
+            //회원번호가 같은 경우 작가가 아니므로 예외 처리함
+            throw new CustomException(ErrorCode.WRITR_NOT_FOUND);
+        }
+
+        writrInfoInDto.setMberNo(mberNo);
+        writrInfoInDto.setChangeMberNo(mberInfoOutDto.getMberNo());
+
+        /******************************
+         * 작가정보변경
+         ******************************/
+        writrInfoService.chgWritrBassInfoByMberNo(writrInfoInDto);
+
+        String reprsntPrdctFileNo = "";
+        if(reprsntPrdctFile != null && !reprsntPrdctFile.isEmpty()) {
+            /******************************
+             * 대표 작품 파일 내역 리스트 조회. 단, 대표 작품은 파일 한개만 반영하므로 단 건 조회함.
+             * 기존 파일 삭제 처리
+             ******************************/
+            FileDtlsOutDto reprsntPrdctFileDtlsOutDto = fileDtlsService.getListFileDtlsByFileNo(writrInfoInDto.getReprsntPrdctFileNo()).get(0);
+            fileDtlsService.delFileDtls(reprsntPrdctFileDtlsOutDto);
+
+            /******************************
+             * 파일번호로 사용여부 'N' 변경
+             ******************************/
+            fileDtlsService.chgFileDtlsByFileNo(mberInfoOutDto.getMberNo(), writrInfoInDto.getReprsntPrdctFileNo());
+    
+            /******************************
+             * 대표 작품 파일 확장자 및 컨텐트 유형 검증, 업로드할 위치 설정 및 위치 생성, 파일 업로드 처리
+            ******************************/
+            List<FileDtlsInDto> reprsntDtoList = new ArrayList<>();
+            FileDtlsInDto reprsntDto = fileDtlsService.getFileDtls(reprsntPrdctFile, mberNo, FileUploadType.ARTWORK.name(), 1, null, null);
+            reprsntDtoList.add(reprsntDto);
+            reprsntPrdctFileNo = fileDtlsService.createListFileDtls(reprsntDtoList);
+        }
+
+        /******************************
+         * 작가 파일 번호 및 대표 작품 파일 번호 변경
+         ******************************/
+        writrInfoService.chgWritrInfoByMberNo(WritrInfoInDto
+            .builder()
+                .mberNo(mberNo)
+                .reprsntPrdctFileNo(reprsntPrdctFileNo)
+                .changeMberNo(mberInfoOutDto.getMberNo())
+            .build());
+
+        return ResponseEntity.ok(ApiResponse.success("대표 작품 변경에 성공했습니다.", null));
     }
 
     /**
@@ -576,28 +939,28 @@ public class WritrInfoController {
         /******************************
          * 대표 작품 파일 내역 리스트 조회. 단, 대표 작품은 파일 한개만 반영하므로 단 건 조회함.
          ******************************/
-        FileDtlsOutDto reprsntPrdctFileDtlsOutDto = fileDtlsService.getListFileDtlsByFileNo(reprsntPrdctFileNo).get(0);
+        FileDtlsOutDto reprsntPrdctFileDtlsOutDto = fileDtlsService.getList(reprsntPrdctFileNo).get(0);
 
-        StringBuffer sb = new StringBuffer();
-        sb.append("/api/file/");
-        sb.append(reprsntPrdctFileDtlsOutDto.getFileNo());
-        sb.append("/");
-        sb.append(reprsntPrdctFileDtlsOutDto.getSn());
+        // StringBuffer sb = new StringBuffer();
+        // sb.append("/api/file/");
+        // sb.append(reprsntPrdctFileDtlsOutDto.getFileNo());
+        // sb.append("/");
+        // sb.append(reprsntPrdctFileDtlsOutDto.getSn());
 
-        reprsntPrdctFileDtlsOutDto.setFileUrl(sb.toString());
+        // reprsntPrdctFileDtlsOutDto.setFileUrl(sb.toString());
 
         /******************************
          * 작가 프로필 파일 내역 리스트 조회. 단, 작가 프로필 사진은 파일 한개만 반영하므로 단 건 조회함.
          ******************************/
-        FileDtlsOutDto writrFileDtlsOutDto = fileDtlsService.getListFileDtlsByFileNo(writrFileNo).get(0);
+        FileDtlsOutDto writrFileDtlsOutDto = fileDtlsService.getList(writrFileNo).get(0);
 
-        sb.setLength(0);
-        sb.append("/api/file/");
-        sb.append(writrFileDtlsOutDto.getFileNo());
-        sb.append("/");
-        sb.append(writrFileDtlsOutDto.getSn());
+        // sb.setLength(0);
+        // sb.append("/api/file/");
+        // sb.append(writrFileDtlsOutDto.getFileNo());
+        // sb.append("/");
+        // sb.append(writrFileDtlsOutDto.getSn());
 
-        writrFileDtlsOutDto.setFileUrl(sb.toString());
+        // writrFileDtlsOutDto.setFileUrl(sb.toString());
 
         return ResponseEntity.ok(ApiResponse.success(WritrInfoBindingOutDto
             .builder()
@@ -675,9 +1038,9 @@ public class WritrInfoController {
             /******************************
             * 심사체크상세 등록 및 심사번호 조회
             ******************************/
-           if(jdgmnCeckDetailInDtoList.size() > 0) {
-               writrInfoInDto.setJdgmnNo(jdgmnCeckDetailService.createListJdgmnCeckDetail(jdgmnCeckDetailInDtoList));
-           }
+            if(jdgmnCeckDetailInDtoList.size() > 0) {
+                writrInfoInDto.setJdgmnNo(jdgmnCeckDetailService.createListJdgmnCeckDetail(jdgmnCeckDetailInDtoList));
+            }
 
             /******************************
             * 심사번호 변경
@@ -753,9 +1116,9 @@ public class WritrInfoController {
             /******************************
             * 심사체크상세 등록 및 심사번호 조회
             ******************************/
-           if(jdgmnCeckDetailInDtoList.size() > 0) {
-               writrInfoInDto.setJdgmnNo(jdgmnCeckDetailService.createListJdgmnCeckDetail(jdgmnCeckDetailInDtoList));
-           }
+            if(jdgmnCeckDetailInDtoList.size() > 0) {
+                writrInfoInDto.setJdgmnNo(jdgmnCeckDetailService.createListJdgmnCeckDetail(jdgmnCeckDetailInDtoList));
+            }
 
             /******************************
             * 심사번호 변경
@@ -865,9 +1228,9 @@ public class WritrInfoController {
             /******************************
             * 심사체크상세 등록 및 심사번호 조회
             ******************************/
-           if(jdgmnCeckDetailInDtoList.size() > 0) {
-               writrInfoInDto.setJdgmnNo(jdgmnCeckDetailService.createListJdgmnCeckDetail(jdgmnCeckDetailInDtoList));
-           }
+            if(jdgmnCeckDetailInDtoList.size() > 0) {
+                writrInfoInDto.setJdgmnNo(jdgmnCeckDetailService.createListJdgmnCeckDetail(jdgmnCeckDetailInDtoList));
+            }
 
             /******************************
             * 심사번호 변경
@@ -916,9 +1279,9 @@ public class WritrInfoController {
             /******************************
             * 심사체크상세 등록 및 심사번호 조회
             ******************************/
-           if(jdgmnCeckDetailInDtoList.size() > 0) {
-               writrInfoInDto.setJdgmnNo(jdgmnCeckDetailService.createListJdgmnCeckDetail(jdgmnCeckDetailInDtoList));
-           }
+            if(jdgmnCeckDetailInDtoList.size() > 0) {
+                writrInfoInDto.setJdgmnNo(jdgmnCeckDetailService.createListJdgmnCeckDetail(jdgmnCeckDetailInDtoList));
+            }
 
             /******************************
             * 심사번호 변경
@@ -937,7 +1300,7 @@ public class WritrInfoController {
                     ntcnTyOutDto = ntcnTyService.getNtcnTyByNtcnTyCode(StcCommVari.NTCN_TY_WRITR_JDGMN_ADMIN_RE_REQ, StcCommVari.NTCN_SETUP_WRITR_JDGMN_ADMIN); //알림유형 조회
                     cn = ntcnTyOutDto.getCnTmpl().replace("{mberNm}", mberInfoService.getMberInfoByMberNo(mberNo).getNcnm()); //회원번호로 회원정보 조회 및 회원명 변경
                 }
-                writrInfoService.createMberNtcn(ntcnTagetMberNo, cn, trgetNo, loginMberNo, ntcnTyOutDto);
+                writrInfoService.createMberNtcn(ntcnTagetMberNo, cn, trgetNo, loginMberNo, null, ntcnTyOutDto);
             }
 
             return ResponseEntity.ok(ApiResponse.success("작가 심사 변경 완료했습니다.", null));
@@ -948,8 +1311,104 @@ public class WritrInfoController {
         /******************************
          * 회원알림 등록
          ******************************/
-        writrInfoService.createMberNtcn(ntcnTagetMberNo, cn, trgetNo, loginMberNo, ntcnTyOutDto);
+        writrInfoService.createMberNtcn(ntcnTagetMberNo, cn, trgetNo, loginMberNo, null, ntcnTyOutDto);
 
         return ResponseEntity.ok(ApiResponse.success("작가 심사 변경 완료했습니다.", null));
+    }
+
+    /**
+     * 작품 전체 리스트 조회
+     * 1. 작품 목록 리스트 조회 및 작품 좋아요 여부
+     * 2. 작품 리스트 건수 조회
+     * 3. 사용자반응처리내역 작가 좋아요 건수 조회
+     * 4. 사용자반응처리내역 작가 팔로우 건수 조회
+     * 5. 사용자반응처리내역 팔로우 여부 확인
+     * @param mberNo
+     * @param page
+     * @param size
+     * @param session
+     * @return
+     */
+    @GetMapping("/prdct/all")
+    public ResponseEntity<ApiResponse<WritrPrdctEtcBindingOutDto>> getArtistPrdctList(
+        @RequestParam String mberNo,
+        @RequestParam Integer page,
+        @RequestParam Integer size,
+        @RequestParam String sortType,
+        HttpSession session
+    ) {
+        if(mberNo == null) {
+            throw new CustomException(ErrorCode.INVALID_REQUEST);
+        }
+
+        Integer offset = (page - 1) * size;
+
+        /******************************
+         * 세션 정보 취득
+         ******************************/
+        MberInfoOutDto mberInfoOutDto = (MberInfoOutDto) session.getAttribute("loginMember");
+        if(mberInfoOutDto == null) {
+            throw new CustomException(ErrorCode.SESSION_ERROR);
+        }
+        
+        /******************************
+         * 작가회원인 경우 작가회원번호 리턴, 그렇지 않으면 일반회원번호 리턴
+         ******************************/
+        String loginMberNo = artistService.getMberNo(mberInfoOutDto.getMberNo(), mberInfoOutDto.getMberSbscrbTyCode());
+
+        /******************************
+         * 작품 목록 리스트 조회 및 작품 좋아요 여부
+         ******************************/
+        List<PrdctListOutDto> prdctListOutDtoList = prdctListService.getListPrdctListSizeByMberNo(mberNo, size, offset, sortType);
+        for(PrdctListOutDto prdctListOutDto: prdctListOutDtoList) {
+            UserRespnsProcessDtlsOutDto userRespnsProcessDtlsOutDto = userRespnsProcessDtlsService.getUserRespnsProcessDtlsByTrgetMberNoAndEtc(prdctListOutDto.getMberNo(), StcCommVari.HEART_PROCESS_ARTW, StcCommVari.USER_RESPNS_LIKE, prdctListOutDto.getPrdctListNo(), prdctListOutDto.getPrdctNo(), loginMberNo);
+            String processDtlsNo = null;
+            if(userRespnsProcessDtlsOutDto != null) {
+                processDtlsNo = userRespnsProcessDtlsOutDto.getProcessDtlsNo();
+            }
+
+            prdctListOutDto.setLikeAt(userRespnsProcessDtlsOutDto == null ? "N" : "Y");
+            prdctListOutDto.setFileUrl(fileDtlsService.getList(prdctListOutDto.getPrdctFileNo()).get(0).getFileUrl());
+            prdctListOutDto.setProcessDtlsNo(processDtlsNo);
+        }
+
+        /******************************
+         * 작품 리스트 건수 조회
+         ******************************/
+        int prdctCo = prdctListService.getCntPrdctListByMberNo(mberNo);
+
+        /******************************
+         * 사용자반응처리내역 작가 좋아요 건수 조회
+         ******************************/
+        int likeCo = userRespnsProcessDtlsService.getArtsLikeCntByTrgetMberNoAndEtc(mberNo, StcCommVari.HEART_PROCESS_ARTW, StcCommVari.USER_RESPNS_LIKE, mberNo);
+
+        /******************************
+         * 사용자반응처리내역 작가 팔로우 건수 조회
+         ******************************/
+        int flwwCo = userRespnsProcessDtlsService.getArtsLikeCntByTrgetMberNoAndEtc(mberNo, StcCommVari.HEART_PROCESS_ARTS, StcCommVari.USER_RESPNS_FLLW, mberNo);
+
+        /******************************
+         * 사용자반응처리내역 팔로우 여부 확인
+         ******************************/
+        UserRespnsProcessDtlsOutDto userRespnsProcessDtlsOutDto = userRespnsProcessDtlsService.getCntUserRespnsProcessDtlsByMberNoAndEtc(UserRespnsProcessDtlsInDto
+            .builder()
+                .mberNo(loginMberNo)
+                .trgetMberNo(mberNo)
+                .heartProcessCode(StcCommVari.HEART_PROCESS_ARTS)
+                .userRespnsCode(StcCommVari.USER_RESPNS_FLLW)
+            .build()
+        );
+
+        String flwwAt = userRespnsProcessDtlsOutDto == null ? "N" : "Y";
+
+        return ResponseEntity.ok(ApiResponse.success("작품 전체 리스트 조회 완료했습니다.", WritrPrdctEtcBindingOutDto
+                .builder()
+                    .prdctCo(prdctCo)
+                    .likeCo(likeCo)
+                    .flwwCo(flwwCo)
+                    .flwwAt(flwwAt)
+                    .prdctListOutDtoList(prdctListOutDtoList)
+                    .userRespnsProcessDtlsOutDto(userRespnsProcessDtlsOutDto)
+                .build()));
     }
 }

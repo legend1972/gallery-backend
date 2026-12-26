@@ -81,4 +81,11 @@ public class PrdctListInDto {
 
     // 변경일시
     private LocalDateTime changeDt;
+
+    // 작업 구분 값
+    private String heartProcessCode;
+    private String userRespnsCode;
+    private String ntcnAt;
+    //신작 여부
+    private String newAt;
 }

@@ -20,7 +20,7 @@
            and use_at = 'Y'
     </insert>
 
-    <select id="selectMberNtcnIemSetupByMberNo" parameterType="string" resultType="com.gallery.api.member.entity.MberNtcnIemSetupEntity">
+    <select id="selectListMberNtcnIemSetupByMberNo" parameterType="string" resultType="com.gallery.api.member.entity.MberNtcnIemSetupEntity">
       select mber_no
           , ntcn_setup_code
           , aplctn_recptn_at
@@ -32,6 +32,9 @@
           , change_dt
         from mber_ntcn_iem_setup
       where mber_no = #{mberNo}
+      <if test="ntcnSetupCode != null and ntcnSetupCode != ''">
+        and ntcn_setup_code = #{ntcnSetupCode}
+      </if>
     </select>
 
     <select id="selectListMberNtcnIemSetupByMberNoAndRoldId" parameterType="string" resultType="com.gallery.api.member.dto.MberNtcnIemSetupBindingDto">

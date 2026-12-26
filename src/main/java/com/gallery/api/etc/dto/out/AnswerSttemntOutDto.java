@@ -1,0 +1,44 @@
+package com.gallery.api.etc.dto.out;
+
+import java.time.LocalDateTime;
+
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+public class AnswerSttemntOutDto {
+    private String answerSttemntNo;    // 댓글신고번호
+
+    private String answerNo;           // 댓글번호
+
+    private String mberNo;             // 신고회원번호
+
+    private LocalDateTime rceptDt;     // 접수일시
+
+    private String sttemntResnCode;     // 신고사유코드
+
+    private String detailResn;          // 상세사유
+
+    private String processSttusCode;     // 처리상태코드
+
+    private String processResultCode;     // 처리결과코드
+
+    private String processCn;     // 처리내용
+
+    private LocalDateTime processComptDt;     // 처리완료일시
+
+    private String processMberNo;         // 처리회원번호
+
+    private String creatMberNo;         // 생성회원번호
+
+    private LocalDateTime creatDt;      // 생성일시
+
+    private String changeMberNo;        // 변경회원번호
+
+    private LocalDateTime changeDt;     // 변경일시
+}

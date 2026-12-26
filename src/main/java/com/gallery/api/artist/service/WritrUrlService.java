@@ -43,9 +43,9 @@ public class WritrUrlService {
      */
     public List<WritrUrlOutDto> getListWritrUrlByMberNo(String mberNo) {
         List<WritrUrlEntity> writrUrlEntityList = writrUrlMapper.selectListWritrUrlByMberNo(mberNo);
-        if(writrUrlEntityList.size() == 0) {
-            throw new CustomException(null);
-        }
+        // if(writrUrlEntityList.size() == 0) {
+        //     // throw new CustomException(null);
+        // }
 
         List<WritrUrlOutDto> list = new ArrayList<>();
         for(WritrUrlEntity writrUrlEntity : writrUrlEntityList) {

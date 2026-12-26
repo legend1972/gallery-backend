@@ -81,4 +81,7 @@ public class PrdctListEntity {
 
     // 변경일시
     private LocalDateTime changeDt;
+
+    //신작 여부
+    private String newAt;
 }

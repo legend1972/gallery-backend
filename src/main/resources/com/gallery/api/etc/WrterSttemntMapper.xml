@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.gallery.api.etc.mapper.WrterSttemntMapper">
+  <insert id="insertWrterSttemnt" parameterType="com.gallery.api.etc.entity.WrterSttemntEntity">
+    <selectKey
+      keyProperty="wrterSttemntNo"
+      resultType="string"
+      order="BEFORE"
+    >
+      select 'WSN' || lpad(nextval('wrter_sttemnt_no')::text, 9, '0')
+    </selectKey>
+    INSERT INTO WRTER_STTEMNT
+    (
+          WRTER_STTEMNT_NO
+        , STTEMNT_MBER_NO
+        , TRGET_MBER_NO
+        , RCEPT_DT
+        , WRTER_STTEMNT_RESN_CODE
+        , DETAIL_RESN
+        , PROCESS_STTUS_CODE
+        , CREAT_MBER_NO
+        , CREAT_DT
+        , CHANGE_MBER_NO
+        , CHANGE_DT
+    )
+    VALUES
+    (
+          #{wrterSttemntNo}
+        , #{sttemntMberNo}
+        , #{trgetMberNo}
+        , CURRENT_TIMESTAMP
+        , #{wrterSttemntResnCode}
+        , #{detailResn}
+        , #{processSttusCode}
+        , #{creatMberNo}
+        , CURRENT_TIMESTAMP
+        , #{changeMberNo}
+        , CURRENT_TIMESTAMP
+    )
+  </insert>
+</mapper>

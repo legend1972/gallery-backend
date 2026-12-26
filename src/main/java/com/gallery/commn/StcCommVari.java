@@ -70,6 +70,16 @@ public class StcCommVari {
      */
     public static final String NTCN_SETUP_WRITR_JDGMN_ADMIN = "WRITR_JDGMN_ADMIN"; //관리자 작가 심사 요청
     public static final String NTCN_SETUP_WRITR_JDGMN = "WRITR_JDGMN"; //작사 심사
+    public static final String NTCN_SETUP_ARTWORK_LIKE = "ARTWORK_LIKE"; //작품 좋아요
+    public static final String NTCN_SETUP_FOLLOW = "FOLLOW"; //팔로우 알림
+    public static final String NTCN_SETUP_INQUIRY_REPLY = "INQUIRY_REPLY"; //문의 답변 알림
+    public static final String NTCN_SETUP_EXBT_JDGMN = "EXBT_JDGMN"; //전시 심사 알림
+    public static final String NTCN_SETUP_FAV_ARTIST_WORK = "FAV_ARTIST_WORK"; //새 작품 등록 알림
+    public static final String NTCN_SETUP_NOTICE = "NOTICE"; //공지사항 알림
+    public static final String NTCN_SETUP_NEW_EXHIBITION = "NEW_EXHIBITION"; //새 전시 오픈 알림
+    public static final String NTCN_SETUP_NEW_ARTIST = "NEW_ARTIST"; //새 작가 등록 알림
+    public static final String NTCN_SETUP_EXBT_JDGMN_ADMIN = "EXBT_JDGMN_ADMIN"; //전시 심사 요청 알림
+    
     public static final Integer NTCN_END_WRITR_JDGMN_ADMIN_DAY = 3;
 
     public static final String MNGR_MBER_NO = "MNG000000001"; //매니저회원번호
@@ -102,6 +112,7 @@ public class StcCommVari {
     public static final String HEART_PROCESS_ARTW = "ARTW"; //작품
     public static final String HEART_PROCESS_CMNT = "CMNT"; //댓글
     public static final String HEART_PROCESS_ARTS = "ARTS"; //작가
+    public static final String HEART_PROCESS_WRTR = "WRTR"; //작성자
 
     /**
      * 사용자반응
@@ -109,5 +120,32 @@ public class StcCommVari {
     public static final String USER_RESPNS_LIKE = "LIKE"; //좋아요
     public static final String USER_RESPNS_RCMD = "RCMD"; //추천하기
     public static final String USER_RESPNS_FLLW = "FLLW"; //팔로우
+    public static final String USER_RESPNS_HIDE = "HIDE"; //숨기기
+
+    /**
+     * 댓글상태
+     */
+    public static final String ANSWER_STTUS_NORM = "NORM"; //정상
+    public static final String ANSWER_STTUS_STTE = "STTE"; //신고
+    public static final String ANSWER_STTUS_HIDE = "HIDE"; //숨김
+    public static final String ANSWER_STTUS_DELE = "DELE"; //삭제
+    public static final String ANSWER_STTUS_BLCK = "BLCK"; //차단
+
+    /**
+     * 처리상태
+     */
+    public static final String PROCESS_STTUS_PEND = "PEND"; //접수
+    public static final String PROCESS_STTUS_REVW = "REVW"; //검토 중
+    public static final String PROCESS_STTUS_HOLD = "HOLD"; //보류
+    public static final String PROCESS_STTUS_CMPL = "CMPL"; //처리 완료
+
+    /**
+     * 처리결과
+     */
+    public static final String PROCESS_RESULT_NORM = "NORM"; //정상
+    public static final String PROCESS_RESULT_VILT = "VILT"; //신고
+    public static final String PROCESS_RESULT_FALS = "FALS"; //허위 신고
+    public static final String PROCESS_RESULT_INSU = "INSU"; //근거 부족
+    public static final String PROCESS_RESULT_DUPL = "BLCK"; //중복 신고
 
 }

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.gallery.api.etc.mapper.WrterSttemntAnswerMapper">
+  <insert id="insertWrterSttemntAnswer" parameterType="com.gallery.api.etc.entity.WrterSttemntAnswerEntity">
+    INSERT INTO WRTER_STTEMNT_ANSWER
+    (
+          WRTER_STTEMNT_NO
+        , ANSWER_NO
+        , REGIST_DT
+        , CREAT_MBER_NO
+        , CREAT_DT
+        , CHANGE_MBER_NO
+        , CHANGE_DT
+    )
+    VALUES
+    (
+          #{wrterSttemntNo}
+        , #{answerNo}
+        , CURRENT_TIMESTAMP
+        , #{creatMberNo}
+        , CURRENT_TIMESTAMP
+        , #{changeMberNo}
+        , CURRENT_TIMESTAMP
+    )
+  </insert>
+</mapper>

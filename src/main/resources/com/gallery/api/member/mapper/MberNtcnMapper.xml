@@ -19,6 +19,7 @@
             ntcn_end_dt,
             use_at,
             regist_dt,
+            trget_idntfr,
             creat_mber_no,
             creat_dt,
             change_mber_no,
@@ -38,6 +39,7 @@
             #{ntcnEndDt},
             #{useAt},
             CURRENT_TIMESTAMP,
+            #{trgetIdntfr},
             #{creatMberNo},
             CURRENT_TIMESTAMP,
             #{changeMberNo},
@@ -77,6 +79,8 @@
             , c.icon_nm
             , a.creat_dt
             , a.regist_dt
+            , c.ntcn_setup_code
+            , a.trget_idntfr
         from mber_ntcn a
             , ntcn_ty b
             , ntcn_setup_iem c
@@ -126,6 +130,8 @@
             , icon_nm
             , regist_dt
             , all_cnt
+            , ntcn_setup_code
+            , trget_idntfr
             , noread
             , artwork
             , exhibition

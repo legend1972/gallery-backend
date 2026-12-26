@@ -3,6 +3,7 @@ package com.gallery.api.prdct.service;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
 
 import com.gallery.api.prdct.dto.in.PrdctActInDto;
@@ -187,5 +188,23 @@ public class PrdctActService {
         }
 
         return prdctActOutDtoList;
+    }
+
+    /**
+     * 그룹코드, 상위코드, 회원번호로 작품 활동 내역 리스트 조회
+     * @param groupCode
+     * @param rm
+     * @param mberNo
+     * @return
+     */
+    public List<PrdctActOutDto> getListPrdctActByCodeAndMberNo(String groupCode, String rm, String mberNo) {
+        return prdctActMapper.selectListPrdctActByCodeAndMberNo(groupCode, rm, mberNo)
+            .stream()
+            .map(prdctAct -> {
+                PrdctActOutDto outDto = new PrdctActOutDto();
+                BeanUtils.copyProperties(prdctAct, outDto);
+
+                return outDto;
+            }).toList();
     }
 }

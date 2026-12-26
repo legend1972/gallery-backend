@@ -27,6 +27,8 @@ public class MberNtcnBindingDto {
     private String fileUrl;
     private String email;
     private Integer allCnt;
+    private String ntcnSetupCode;
+    private String trgetIdntfr;
     private Integer noread;
     private Integer artwork;
     private Integer exhibition;

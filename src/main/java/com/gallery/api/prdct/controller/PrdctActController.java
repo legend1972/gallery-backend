@@ -1,8 +1,12 @@
 package com.gallery.api.prdct.controller;
 
+import java.time.Year;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.TreeMap;
+import java.util.stream.Collectors;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -228,18 +232,18 @@ public class PrdctActController {
                 FileDtlsInDto insttAuspcFileDtlsInDto = fileDtlsService.getFileDtls(file, mberNo, FileUploadType.ARTWORK.name(), index + 1, null, null);
                 insttAuspcList.add(insttAuspcFileDtlsInDto);
 
-                if(index == 0) {
-                    /******************************
-                     * 파일 내역 등록 및 파일번호 조회
-                     ******************************/
-                    reprsntFileNo = fileDtlsService.createListFileDtls(insttAuspcList);
-                } else {
-                    /******************************
-                     * 파일 내역 등록
-                     ******************************/
-                    fileDtlsService.createListNextFileDtls(reprsntFileNo, insttAuspcList);
-                }
-                insttAuspcInDto.setReprsntFileNo(reprsntFileNo);
+                // if(index == 0) {
+                //     /******************************
+                //      * 파일 내역 등록 및 파일번호 조회
+                //      ******************************/
+                //     reprsntFileNo = fileDtlsService.createListFileDtls(insttAuspcList);
+                // } else {
+                //     /******************************
+                //      * 파일 내역 등록
+                //      ******************************/
+                //     fileDtlsService.createListNextFileDtls(reprsntFileNo, insttAuspcList);
+                // }
+                insttAuspcInDto.setReprsntFileNo(fileDtlsService.createListFileDtls(insttAuspcList));
 
                 /**
                  * 기관주최등록 및 기관주최번호 조회
@@ -325,17 +329,21 @@ public class PrdctActController {
             throw new CustomException(ErrorCode.PRDCT_ACT_NOT_FOUND);
         }
 
+        FileDtlsOutDto reprsntPrdctFileDtls = null;
         /******************************
          * 파일 내역 리스트 조회. 단, 한건 조회
          ******************************/
-        FileDtlsOutDto reprsntPrdctFileDtls = fileDtlsService.getListFileDtlsByFileNo(prdctActOutDto.getReprsntPrdctFileNo()).get(0);
         StringBuffer sb = new StringBuffer();
-        sb.append("/api/file/");
-        sb.append(reprsntPrdctFileDtls.getFileNo());
-        sb.append("/");
-        sb.append(reprsntPrdctFileDtls.getSn());
-
-        reprsntPrdctFileDtls.setFileUrl(sb.toString());
+        if(prdctActOutDto.getReprsntPrdctFileNo() != null && !prdctActOutDto.getReprsntPrdctFileNo().isEmpty()) {
+            reprsntPrdctFileDtls = fileDtlsService.getList(prdctActOutDto.getReprsntPrdctFileNo()).get(0);
+            // sb = new StringBuffer();
+            // sb.append("/api/file/");
+            // sb.append(reprsntPrdctFileDtls.getFileNo());
+            // sb.append("/");
+            // sb.append(reprsntPrdctFileDtls.getSn());
+    
+            // reprsntPrdctFileDtls.setFileUrl(sb.toString());
+        }
 
         /******************************
          * 기관주최 리스트 조회
@@ -352,32 +360,35 @@ public class PrdctActController {
             /******************************
              * 파일 내역 리스트 조회. 단, 한건 조회
              ******************************/
-            FileDtlsOutDto fileDtlsOutDto = fileDtlsService.getListFileDtlsByFileNo(insttAuspcOutDto.getReprsntFileNo()).get(0);
-            sb = new StringBuffer();
-            sb.append("/api/file/");
-            sb.append(fileDtlsOutDto.getFileNo());
-            sb.append("/");
-            sb.append(fileDtlsOutDto.getSn());
+            FileDtlsOutDto fileDtlsOutDto = fileDtlsService.getList(insttAuspcOutDto.getReprsntFileNo()).get(0);
+            // sb = new StringBuffer();
+            // sb.append("/api/file/");
+            // sb.append(fileDtlsOutDto.getFileNo());
+            // sb.append("/");
+            // sb.append(fileDtlsOutDto.getSn());
 
-            fileDtlsOutDto.setFileUrl(sb.toString());
+            // fileDtlsOutDto.setFileUrl(sb.toString());
 
             insttAuspcOutDto.setImage(fileDtlsOutDto);
 
             insttAuspcFileDtlsList.add(fileDtlsOutDto);
         }
         
+        List<FileDtlsOutDto> actTyFileDtlsList = null;
         /******************************
          * 파일 내역 리스트 조회
          ******************************/
-        List<FileDtlsOutDto> actTyFileDtlsList = fileDtlsService.getListFileDtlsByFileNo(prdctActOutDto.getActTyFileNo());
-        for(FileDtlsOutDto fileDtlsOutDto : actTyFileDtlsList) {
-            sb = new StringBuffer();
-            sb.append("/api/file/");
-            sb.append(fileDtlsOutDto.getFileNo());
-            sb.append("/");
-            sb.append(fileDtlsOutDto.getSn());
-
-            fileDtlsOutDto.setFileUrl(sb.toString());
+        if(prdctActOutDto.getActTyFileNo() != null && !prdctActOutDto.getActTyFileNo().isEmpty()) {
+            actTyFileDtlsList = fileDtlsService.getList(prdctActOutDto.getActTyFileNo());
+            // for(FileDtlsOutDto fileDtlsOutDto : actTyFileDtlsList) {
+            //     sb = new StringBuffer();
+            //     sb.append("/api/file/");
+            //     sb.append(fileDtlsOutDto.getFileNo());
+            //     sb.append("/");
+            //     sb.append(fileDtlsOutDto.getSn());
+    
+            //     fileDtlsOutDto.setFileUrl(sb.toString());
+            // }
         }
 
         return ResponseEntity.ok(ApiResponse.success(PrdctActEtcBindingOutDto
@@ -420,16 +431,18 @@ public class PrdctActController {
             /******************************
              * 파일 내역 리스트 조회. 단, 한건 조회
              ******************************/
-            FileDtlsOutDto reprsntPrdctFileDtls = fileDtlsService.getListFileDtlsByFileNo(prdctActOutDto.getReprsntPrdctFileNo()).get(0);
-            StringBuffer sb = new StringBuffer();
-            sb.append("/api/file/");
-            sb.append(reprsntPrdctFileDtls.getFileNo());
-            sb.append("/");
-            sb.append(reprsntPrdctFileDtls.getSn());
+            if(prdctActOutDto.getReprsntPrdctFileNo() != null && !prdctActOutDto.getReprsntPrdctFileNo().isEmpty()) {
+                FileDtlsOutDto reprsntPrdctFileDtls = fileDtlsService.getList(prdctActOutDto.getReprsntPrdctFileNo()).get(0);
+                // StringBuffer sb = new StringBuffer();
+                // sb.append("/api/file/");
+                // sb.append(reprsntPrdctFileDtls.getFileNo());
+                // sb.append("/");
+                // sb.append(reprsntPrdctFileDtls.getSn());
+        
+                // reprsntPrdctFileDtls.setFileUrl(sb.toString());
     
-            reprsntPrdctFileDtls.setFileUrl(sb.toString());
-
-            fileDtlsOutDtoList.add(reprsntPrdctFileDtls);
+                fileDtlsOutDtoList.add(reprsntPrdctFileDtls);
+            }
         }
 
         return ResponseEntity.ok(ApiResponse.success(PrdctActBindingOutDto
@@ -437,6 +450,40 @@ public class PrdctActController {
                     .prdctActOutDtoList(prdctActOutDtoList)
                     .fileDtlsOutDtoList(fileDtlsOutDtoList)
                 .build()));
+    }
+
+    /**
+     * 작품 활동 내역 리스트 조회
+     * @param mberNo
+     * @return
+     */
+    @GetMapping("/hist")
+    public ResponseEntity<ApiResponse<Map<Year, List<PrdctActOutDto>>>> getDetail(@RequestParam String mberNo, @RequestParam String code) {
+        if(mberNo == null) {
+            throw new CustomException(ErrorCode.INVALID_REQUEST);
+        }
+
+        if(ObjectUtils.nullSafeEquals("ALL", code)) {
+            code = "";
+        }
+
+        /******************************
+         * 그룹코드, 상위코드, 회원번호로 작품 활동 내역 리스트 조회
+         ******************************/
+        Map<Year, List<PrdctActOutDto>> map = prdctActService.getListPrdctActByCodeAndMberNo("ACT_TY", code, mberNo)
+            .stream()
+            .sorted(Comparator.comparing(PrdctActOutDto::getActBgnde) //활동 시작일 오름차순 정렬
+                            .thenComparing(PrdctActOutDto::getActEndde) //시작일이 같으면 종료일 오름차순 정렬
+            )
+            .collect(
+                Collectors.groupingBy(
+                    dto -> Year.from(dto.getActBgnde()), //그룹화 기준
+                    () -> new TreeMap<Year, List<PrdctActOutDto>>(Comparator.reverseOrder()), //Map 오른차순 생성 이후 Key 내림차순 정렬
+                    Collectors.toList() //그룹별 데이터 처리 방식 지정
+                )
+            );
+
+        return ResponseEntity.ok(ApiResponse.success(map));
     }
 
     /**
@@ -518,7 +565,7 @@ public class PrdctActController {
         String reprsntPrdctFileNo = prdctActOutDto.getReprsntPrdctFileNo();
         String actTyFileNo = prdctActOutDto.getActTyFileNo();
 
-        if(reprsntPrdctFileNo != null) {
+        if(reprsntPrdctFileNo != null && !reprsntPrdctFileNo.isEmpty()) {
             /******************************
              * 대표 파일번호로 사용여부 'N' 변경
              ******************************/
@@ -528,9 +575,11 @@ public class PrdctActController {
         /******************************
          * 활동유형 파일번호로 사용여부 'N' 변경
          ******************************/
-        cnt = fileDtlsService.chgFileDtlsByFileNo(mberInfoOutDto.getMberNo(), actTyFileNo);
-        if(cnt == 0) {
-            throw new CustomException(ErrorCode.FILE_DTLS_NOT_FOUND);
+        if(actTyFileNo != null && !actTyFileNo.isEmpty()) {
+            cnt = fileDtlsService.chgFileDtlsByFileNo(mberInfoOutDto.getMberNo(), actTyFileNo);
+            if(cnt == 0) {
+                throw new CustomException(ErrorCode.FILE_DTLS_NOT_FOUND);
+            }
         }
 
         prdctActInDto.setActTyFileNo(null);
@@ -777,7 +826,7 @@ public class PrdctActController {
          ******************************************************************************************/
         int index = 0;
         String insttAuspcNo = "";
-        String reprsntFileNo = "";
+        // String reprsntFileNo = "";
 
         /******************************
          * 다음순번 및 기관주최번호 조회
@@ -792,23 +841,25 @@ public class PrdctActController {
          * 활동유형 이미지 파일은 필수임.
          */
         String actTyFileNo = prdctActOutDto.getActTyFileNo();
-        if(actTyFileNo == null) {
-            throw new CustomException(ErrorCode.ESSNTL_NOT_FOUND);
-        }
+        // if(actTyFileNo == null) {
+        //     throw new CustomException(ErrorCode.ESSNTL_NOT_FOUND);
+        // }
 
         /******************************
          * 최종 순번 조회
-         * 활동유형 이미지 파일은 필수기 때문에 데이터가 없으면 오류임.
          ******************************/
+        int actTyindex;
         FileDtlsOutDto fileDtlsOutDto = fileDtlsService.getNextSnByFileNo(actTyFileNo);
         if(fileDtlsOutDto == null) {
-            throw new CustomException(ErrorCode.FILE_DTLS_NOT_FOUND);
+            actTyindex = 1;
+        } else {
+            actTyindex = fileDtlsOutDto.getSn();
         }
 
         /**
          * 활동 유형에 따른 파일내역 등록
          */
-        int actTyindex = fileDtlsOutDto.getSn();
+        // int actTyindex = fileDtlsOutDto.getSn() != null ? fileDtlsOutDto.getSn() : 1;
         
         for(FileDetailInDto inDto: fileDetailInDtoList) {
             /**
@@ -859,24 +910,24 @@ public class PrdctActController {
                 /**
                  * 작품활동의 기관주최는 필수값이 아니기 때문에 최초 등록할 수 있음.
                  */
-                if(index == 0) {
-                    /******************************
-                     * 파일 내역 등록 및 파일번호 조회
-                     ******************************/
-                    reprsntFileNo = fileDtlsService.createListFileDtls(insttAuspcList);
-                } else {
-                    /******************************
-                     * 파일 내역 등록
-                     ******************************/
-                    if(reprsntFileNo == null || "".equals(reprsntFileNo)) { //기관주최 등록 이력이 있는 경우도 있기 때문에 체크 필요
-                        reprsntFileNo = fileDtlsService.createListFileDtls(insttAuspcList);
-                    } else { //다음 파일내역 등록
-                        fileDtlsService.createListNextFileDtls(reprsntFileNo, insttAuspcList);
-                    }
-                }
+                // if(index == 0) {
+                //     /******************************
+                //      * 파일 내역 등록 및 파일번호 조회
+                //      ******************************/
+                //     reprsntFileNo = fileDtlsService.createListFileDtls(insttAuspcList);
+                // } else {
+                //     /******************************
+                //      * 파일 내역 등록
+                //      ******************************/
+                //     if(reprsntFileNo == null || "".equals(reprsntFileNo)) { //기관주최 등록 이력이 있는 경우도 있기 때문에 체크 필요
+                //         reprsntFileNo = fileDtlsService.createListFileDtls(insttAuspcList);
+                //     } else { //다음 파일내역 등록
+                //         fileDtlsService.createListNextFileDtls(reprsntFileNo, insttAuspcList);
+                //     }
+                // }
 
 
-                insttAuspcInDto.setReprsntFileNo(reprsntFileNo);
+                insttAuspcInDto.setReprsntFileNo(fileDtlsService.createListFileDtls(insttAuspcList));
 
                 /**
                  * 작품활동의 기관주최는 필수값이 아니기 때문에 최초 등록할 수 있음.

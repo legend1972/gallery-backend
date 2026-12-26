@@ -25,4 +25,5 @@ public class WritrInfoBindingOutDto implements Serializable {
     private FileDtlsOutDto writrFileDtlsOutDto;
     private FileDtlsOutDto reprsntPrdctFileDtlsOutDto;
     private List<JdgmnCeckDetailOutDto> jdgmnCeckDetailOutDtoList;
+    private List<String> genreCodeList;
 }

@@ -59,6 +59,7 @@ public class PrdctListService {
                     .creatDt(prdctListEntity.getCreatDt())
                     .changeMberNo(prdctListEntity.getChangeMberNo())
                     .changeDt(prdctListEntity.getChangeDt())
+                    .newAt(prdctListEntity.getNewAt())
                 .build();
     }
 
@@ -146,5 +147,33 @@ public class PrdctListService {
                     .creatMberNo(prdctListInDto.getCreatMberNo())
                     .changeMberNo(prdctListInDto.getChangeMberNo())
                 .build());
+    }
+
+    /**
+     * 작품 목록 리스트 조회
+     * @param mberNo
+     * @param size
+     * @param offset
+     * @return
+     */
+    public List<PrdctListOutDto> getListPrdctListSizeByMberNo(String mberNo, Integer size, Integer offset, String sortType) {
+        return prdctListMapper.selectListPrdctListSizeByMberNo(mberNo, size, offset, sortType)
+            .stream()
+            .map(item -> {
+                PrdctListOutDto outDto = new PrdctListOutDto();
+                BeanUtils.copyProperties(item, outDto);
+
+                return outDto;
+            })
+            .toList();
+    }
+
+    /**
+     * 작품 리스트 건수 조회
+     * @param mberNo
+     * @return
+     */
+    public int getCntPrdctListByMberNo(String mberNo) {
+        return prdctListMapper.selectCntPrdctListByMberNo(mberNo);
     }
 }

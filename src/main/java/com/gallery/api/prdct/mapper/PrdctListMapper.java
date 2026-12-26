@@ -16,4 +16,8 @@ public interface PrdctListMapper {
     int insertPrdctList(PrdctListEntity prdctListEntity);
 
     int updatePrdctListByKey(PrdctListEntity prdctListEntity);
+
+    List<PrdctListEntity> selectListPrdctListSizeByMberNo(@Param("mberNo") String mberNo, @Param("size") Integer size, @Param("offset") Integer offset, @Param("sortType") String sortType);
+
+    int selectCntPrdctListByMberNo(String mberNo);
 }

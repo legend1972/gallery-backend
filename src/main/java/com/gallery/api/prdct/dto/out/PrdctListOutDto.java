@@ -13,7 +13,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @Builder
 public class PrdctListOutDto {
-// 작품목록번호
+    // 작품목록번호
     private String prdctListNo;
 
     // 작품번호
@@ -81,4 +81,21 @@ public class PrdctListOutDto {
 
     // 변경일시
     private LocalDateTime changeDt;
+
+    // 처리상세번호 (사용자반응처리내역)
+    private String processDtlsNo;
+
+    private String recomendDtlsNo;
+
+    // 파일URL
+    private String fileUrl;
+
+    // 좋아요 건수
+    private int likeCnt;
+
+    //신작 여부
+    private String newAt;
+
+    //좋아요 여부
+    private String likeAt;
 }

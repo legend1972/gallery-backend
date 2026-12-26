@@ -22,5 +22,6 @@ public class WritrInfoBindingDto implements Serializable{
     private WritrInfoInDto writrInfoInDto;
     private List<WritrCareerInDto> writrCareerInDtoList;
     private List<WritrUrlInDto> writrUrlInDtoList;
+    private List<String> genres;
     private List<JdgmnCeckDetailInDto> jdgmnCeckDetailInDtoList;
 }

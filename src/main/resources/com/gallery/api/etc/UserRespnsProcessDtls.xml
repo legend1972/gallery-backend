@@ -15,4 +15,145 @@
         and (trget_idntfr::jsonb ->> 'mberNo') = #{mberNo}
         and end_dt > current_timestamp
     </select>
+
+    <select id="selectUserRespnsProcessDtlsByTrgetMberNoAndEtc" parameterType="string" resultType="com.gallery.api.prdct.entity.UserRespnsProcessDtlsEntity">
+        select PROCESS_DTLS_NO,
+            MBER_NO,
+            BEGIN_DT,
+            END_DT,
+            TRGET_MBER_NO,
+            TRGET_IDNTFR,
+            HEART_PROCESS_CODE,
+            USER_RESPNS_CODE,
+            CREAT_MBER_NO,
+            CREAT_DT,
+            CHANGE_MBER_NO,
+            CHANGE_DT
+        from user_respns_process_dtls
+        where mber_no = #{mberNo}
+        and trget_mber_no = #{trgetMberNo}
+        and heart_process_code = #{heartProcessCode}
+        and user_respns_code = #{userRespnsCode}
+        and (trget_idntfr::jsonb ->> 'prdctListNo') = #{prdctListNo}
+        and (trget_idntfr::jsonb ->> 'prdctNo') = #{prdctNo}
+        and (trget_idntfr::jsonb ->> 'mberNo') = #{trgetMberNo}
+        and end_dt > current_timestamp
+    </select>
+
+    <select id="selectArtsLikeCntByTrgetMberNoAndEtc" parameterType="string" resultType="int">
+        select count(*)
+        from user_respns_process_dtls
+        where trget_mber_no = #{trgetMberNo}
+        and heart_process_code = #{heartProcessCode}
+        and user_respns_code = #{userRespnsCode}
+        and (trget_idntfr::jsonb ->> 'mberNo') = #{mberNo}
+        and end_dt > current_timestamp
+    </select>
+
+    <select id="selectCntUserRespnsProcessDtlsByMberNoAndEtc" parameterType="com.gallery.api.prdct.entity.UserRespnsProcessDtlsEntity" resultType="com.gallery.api.prdct.entity.UserRespnsProcessDtlsEntity">
+        select PROCESS_DTLS_NO,
+            MBER_NO,
+            BEGIN_DT,
+            END_DT,
+            TRGET_MBER_NO,
+            TRGET_IDNTFR,
+            HEART_PROCESS_CODE,
+            USER_RESPNS_CODE,
+            CREAT_MBER_NO,
+            CREAT_DT,
+            CHANGE_MBER_NO,
+            CHANGE_DT
+        from user_respns_process_dtls
+        where mber_no = #{mberNo}
+        and trget_mber_no = #{trgetMberNo}
+        and heart_process_code = #{heartProcessCode}
+        and user_respns_code = #{userRespnsCode}
+        and (trget_idntfr::jsonb ->> 'mberNo') = #{trgetMberNo}
+        and end_dt > current_timestamp
+    </select>
+
+    <insert id="insertUserRespnsProcessDtls" parameterType="com.gallery.api.prdct.entity.UserRespnsProcessDtlsEntity">
+        insert into user_respns_process_dtls
+        (
+            PROCESS_DTLS_NO,
+            MBER_NO,
+            BEGIN_DT,
+            END_DT,
+            TRGET_MBER_NO,
+            TRGET_IDNTFR,
+            HEART_PROCESS_CODE,
+            USER_RESPNS_CODE,
+            CREAT_MBER_NO,
+            CREAT_DT,
+            CHANGE_MBER_NO,
+            CHANGE_DT
+        ) values (
+            'PRN' || lpad(nextval('process_dtls_no')::text, 9, '0'),
+            #{mberNo},
+            CURRENT_TIMESTAMP,
+            #{endDt},
+            #{trgetMberNo},
+            #{trgetIdntfr},
+            #{heartProcessCode},
+            #{userRespnsCode},
+            #{creatMberNo},
+            CURRENT_TIMESTAMP,
+            #{changeMberNo},
+            CURRENT_TIMESTAMP
+        )
+    </insert>
+
+    <update id="updateUserRespnsProcessDtls" parameterType="com.gallery.api.prdct.entity.UserRespnsProcessDtlsEntity">
+        update user_respns_process_dtls
+        set END_DT = CURRENT_TIMESTAMP,
+            CHANGE_MBER_NO = #{changeMberNo},
+            CHANGE_DT = CURRENT_TIMESTAMP
+        where PROCESS_DTLS_NO = #{processDtlsNo}
+        <![CDATA[
+        and END_DT > CURRENT_TIMESTAMP
+        ]]>
+    </update>
+
+    <select id="selectAnswerLikeCntByTrgetMberNoAndEtc" parameterType="string" resultType="int">
+        select count(*)
+        from user_respns_process_dtls
+        where trget_mber_no = #{trgetMberNo}
+        and heart_process_code = #{heartProcessCode}
+        and user_respns_code = #{userRespnsCode}
+        and (trget_idntfr::jsonb ->> 'answerNo') = #{answerNo}
+        and end_dt > current_timestamp
+    </select>
+
+    <select id="selectAnswerLikeAtByTrgetMberNoAndEtc" parameterType="string" resultType="com.gallery.api.prdct.entity.UserRespnsProcessDtlsEntity">
+        select PROCESS_DTLS_NO,
+            MBER_NO,
+            BEGIN_DT,
+            END_DT,
+            TRGET_MBER_NO,
+            TRGET_IDNTFR,
+            HEART_PROCESS_CODE,
+            USER_RESPNS_CODE,
+            CREAT_MBER_NO,
+            CREAT_DT,
+            CHANGE_MBER_NO,
+            CHANGE_DT
+        from user_respns_process_dtls
+        where mber_no = #{mberNo}
+        and heart_process_code = #{heartProcessCode}
+        and user_respns_code = #{userRespnsCode}
+        and (trget_idntfr::jsonb ->> 'answerNo') = #{answerNo}
+        and end_dt > current_timestamp
+    </select>
+
+    <update id="updateListUserRespnsProcessDtls">
+        update user_respns_process_dtls
+        set end_dt = current_timestamp,
+            change_mber_no = #{dto.changeMberNo},
+            change_dt = current_timestamp
+        where trget_mber_no = #{dto.trgetMberNo}
+        and heart_process_code = #{dto.heartProcessCode}
+        and user_respns_code = #{dto.userRespnsCode}
+        and (trget_idntfr::jsonb ->> 'answerNo') = #{answerNo}
+        and end_dt > current_timestamp
+    </update>
 </mapper>

@@ -52,10 +52,11 @@
             , change_dt
         from writr_url
         where mber_no = #{mberNo}
+        order by sn asc
     </select>
 
     <delete id="deleteWritrUrlByMberNo" parameterType="string">
         delete from writr_url
-         where mber_no = #{mberNo}
+        where mber_no = #{mberNo}
     </delete>
 </mapper>

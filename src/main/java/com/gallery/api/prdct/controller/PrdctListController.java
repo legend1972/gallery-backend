@@ -2,12 +2,12 @@ package com.gallery.api.prdct.controller;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.stream.IntStream;
 
-import org.apache.coyote.ErrorState;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -27,13 +27,17 @@ import com.gallery.api.artist.dto.out.WritrInfoOutDto;
 import com.gallery.api.artist.service.WritrInfoService;
 import com.gallery.api.codes.dto.in.CmmCdInDto;
 import com.gallery.api.common.ArtistService;
+import com.gallery.api.etc.dto.in.AnswerInDto;
 import com.gallery.api.etc.dto.in.TagInDto;
+import com.gallery.api.etc.dto.out.AnswerOutDto;
 import com.gallery.api.etc.dto.out.TagOutDto;
+import com.gallery.api.etc.service.AnswerService;
 import com.gallery.api.etc.service.TagService;
 import com.gallery.api.file.dto.in.FileDtlsInDto;
 import com.gallery.api.file.dto.out.FileDtlsOutDto;
 import com.gallery.api.file.service.FileDtlsService;
 import com.gallery.api.member.dto.out.MberInfoOutDto;
+import com.gallery.api.member.service.MberInfoService;
 import com.gallery.api.ntcn.dto.in.NtcnInfoInDto;
 import com.gallery.api.ntcn.dto.out.NtcnTyOutDto;
 import com.gallery.api.ntcn.service.NtcnInfoService;
@@ -43,8 +47,10 @@ import com.gallery.api.prdct.dto.PrdctListEtcBindingOutDto;
 import com.gallery.api.prdct.dto.PrdctListManageBindingOutDto;
 import com.gallery.api.prdct.dto.in.PrdctListInDto;
 import com.gallery.api.prdct.dto.in.PrdctStyleInDto;
+import com.gallery.api.prdct.dto.in.UserRespnsProcessDtlsInDto;
 import com.gallery.api.prdct.dto.out.PrdctListOutDto;
 import com.gallery.api.prdct.dto.out.PrdctStyleOutDto;
+import com.gallery.api.prdct.dto.out.UserRespnsProcessDtlsOutDto;
 import com.gallery.api.prdct.service.PrdctListService;
 import com.gallery.api.prdct.service.PrdctStyleService;
 import com.gallery.api.prdct.service.UserRespnsProcessDtlsService;
@@ -81,11 +87,18 @@ public class PrdctListController {
 
     private final UserRespnsProcessDtlsService userRespnsProcessDtlsService;
 
+    private final AnswerService answerService;
+
+    private final MberInfoService mberInfoService;
+
     @Value("${prdct.max-count}")
     private Integer prdctRegMaxCnt;
 
     @Value("${prdct.max-reprsnt-count}")
     private Integer prdctRegMaxReprsntCount;
+
+    @Value("${prdct.max-retrieve-count}")
+    private Integer prdctListMaxCnt;
 
     private static Logger logger = LoggerFactory.getLogger(PrdctListController.class);
 
@@ -125,14 +138,14 @@ public class PrdctListController {
         /******************************
          * 파일 내역 리스트 조회. 단, 한건 조회
         ******************************/
-        FileDtlsOutDto fileDtlsOutDto = fileDtlsService.getListFileDtlsByFileNo(prdctListOutDto.getPrdctFileNo()).get(0);
-        StringBuffer sb = new StringBuffer();
-        sb.append("/api/file/");
-        sb.append(fileDtlsOutDto.getFileNo());
-        sb.append("/");
-        sb.append(fileDtlsOutDto.getSn());
+        FileDtlsOutDto fileDtlsOutDto = fileDtlsService.getList(prdctListOutDto.getPrdctFileNo()).get(0);
+        // StringBuffer sb = new StringBuffer();
+        // sb.append("/api/file/");
+        // sb.append(fileDtlsOutDto.getFileNo());
+        // sb.append("/");
+        // sb.append(fileDtlsOutDto.getSn());
 
-        fileDtlsOutDto.setFileUrl(sb.toString());
+        // fileDtlsOutDto.setFileUrl(sb.toString());
 
         return ResponseEntity.ok(ApiResponse.success(PrdctListEtcBindingOutDto
             .builder()
@@ -140,6 +153,252 @@ public class PrdctListController {
                 .prdctStyleOutDtoList(prdctStyleOutDtoList)
                 .tagOutDtoList(tagOutDtoList)
                 .prdctFileNo(fileDtlsOutDto)
+            .build()));
+    }
+
+    /**
+     * 작품목록상세, 작품스타일 리스트, 작품목록리스트, 좋아요 건수, 추천하기 여부
+     * 1. 작가 정보 조회
+     * 2. 작품목록조회
+     * 3. 작품스타일 리스트 조회
+     * 4. 파일 내역 리스트 조회. 단, 한건 조회
+     * 5. 작품목록리스트와 파일URL 정보 조회
+     * 6. 사용자반응처리내역 건수 조회 (작품 좋아여 건수)
+     * 7. 사용자반응처리내역 건수 조회 (작품 추천하기 여부 확인)
+     * @param prdctListInDto
+     * @return
+     */
+    @PostMapping("/detail/get")
+    @Transactional
+    public ResponseEntity<ApiResponse<PrdctListEtcBindingOutDto>> getPrdctDtlsListEtc(@RequestBody PrdctListEtcBindingInDto prdctListEtcBindingInDto, HttpSession session) {
+        if(prdctListEtcBindingInDto == null || prdctListEtcBindingInDto.getPrdctListInDto() == null || prdctListEtcBindingInDto.getInqireMberNo() == null) {
+            throw new CustomException(ErrorCode.INVALID_REQUEST);
+        }
+
+        /******************************
+         * 세션 정보 취득
+        ******************************/
+        MberInfoOutDto mberInfoOutDto = (MberInfoOutDto) session.getAttribute("loginMember");
+        if(mberInfoOutDto == null) {
+            throw new CustomException(ErrorCode.SESSION_ERROR);
+        }
+
+        /******************************
+         * 작가회원인 경우 작가회원번호 리턴, 그렇지 않으면 일반회원번호 리턴
+         ******************************/
+        String loginMberNo = artistService.getMberNo(mberInfoOutDto.getMberNo(), mberInfoOutDto.getMberSbscrbTyCode());
+        
+        PrdctListInDto prdctListInDto = prdctListEtcBindingInDto.getPrdctListInDto();
+
+        String prdctListNo = prdctListInDto.getPrdctListNo();
+        String prdctNo = prdctListInDto.getPrdctNo();
+        String mberNo = prdctListInDto.getMberNo();
+
+        /******************************
+         * 작가 정보 조회
+         ******************************/
+        WritrInfoOutDto writrInfoOutDto = writrInfoService.getWritrInfoByMberNo(mberNo, StcCommVari.WRITR_STTUS_ACTV);
+        if(writrInfoOutDto == null) {
+            throw new CustomException(ErrorCode.WRITR_NOT_FOUND);
+        }
+
+        /******************************
+         * 파일 내역 리스트 조회. 단, 한건 조회
+        ******************************/
+        FileDtlsOutDto writrFileDtlsOutDto = null;
+        if(writrInfoOutDto.getWritrFileNo() != null && !writrInfoOutDto.getWritrFileNo().isEmpty()) {
+            writrFileDtlsOutDto = fileDtlsService.getList(writrInfoOutDto.getWritrFileNo()).get(0);
+            // StringBuffer sb = new StringBuffer();
+            // sb.append("/api/file/");
+            // sb.append(writrFileDtlsOutDto.getFileNo());
+            // sb.append("/");
+            // sb.append(writrFileDtlsOutDto.getSn());
+    
+            // writrFileDtlsOutDto.setFileUrl(sb.toString());
+        }
+
+        /******************************
+         * 작품목록조회
+         ******************************/
+        PrdctListOutDto prdctListOutDto = Optional.ofNullable(prdctListService.getPrdctByKey(prdctListInDto)).orElseThrow(() -> new CustomException(ErrorCode.PRDCT_LIST_NOT_FOUND));
+
+        /******************************
+         * 사용자반응처리내역 작가 좋아요 조회
+         ******************************/
+        UserRespnsProcessDtlsOutDto likeOutDto = userRespnsProcessDtlsService.getUserRespnsProcessDtlsByTrgetMberNoAndEtc(prdctListOutDto.getMberNo(), StcCommVari.HEART_PROCESS_ARTW, StcCommVari.USER_RESPNS_LIKE, prdctListOutDto.getPrdctListNo(), prdctListOutDto.getPrdctNo(), loginMberNo);
+        if(likeOutDto != null) {
+            prdctListOutDto.setProcessDtlsNo(likeOutDto.getProcessDtlsNo());
+        }
+
+        /******************************
+         * 작품스타일 리스트 조회
+         ******************************/
+        List<PrdctStyleOutDto> prdctStyleOutDtoList = prdctStyleService.getListPrdctStyleByFkey(prdctListNo, prdctNo, mberNo);
+
+        /******************************
+         * 파일 내역 리스트 조회. 단, 한건 조회
+        ******************************/
+        FileDtlsOutDto fileDtlsOutDto = fileDtlsService.getList(prdctListOutDto.getPrdctFileNo()).get(0);
+        // StringBuffer sb = new StringBuffer();
+        // sb.append("/api/file/");
+        // sb.append(fileDtlsOutDto.getFileNo());
+        // sb.append("/");
+        // sb.append(fileDtlsOutDto.getSn());
+
+        // fileDtlsOutDto.setFileUrl(sb.toString());
+
+        /******************************
+         * 작품목록리스트 조회
+         ******************************/
+        List<PrdctListOutDto> prdctListOutDtoList = prdctListService.getListPrdctListByMberNo(mberNo)
+            .stream()
+            .filter(prdctList -> !(
+                    ObjectUtils.nullSafeEquals(prdctList.getPrdctListNo(), prdctListNo)
+                    && ObjectUtils.nullSafeEquals(prdctList.getPrdctNo(), prdctNo)
+                    && ObjectUtils.nullSafeEquals(prdctList.getMberNo(), mberNo)))
+            .sorted(Comparator.comparing(PrdctListOutDto::getRegistDt).reversed())
+            .limit(prdctListMaxCnt)
+            .toList();
+            
+        for(PrdctListOutDto outDto: prdctListOutDtoList) {
+            /******************************
+             * 파일 내역 리스트 조회. 단, 한건 조회
+            ******************************/
+            // FileDtlsOutDto fileDtlsDto = fileDtlsService.getListFileDtlsByFileNo(outDto.getPrdctFileNo()).get(0);
+            // sb = new StringBuffer();
+            // sb.append("/api/file/");
+            // sb.append(fileDtlsDto.getFileNo());
+            // sb.append("/");
+            // sb.append(fileDtlsDto.getSn());
+
+            outDto.setFileUrl(fileDtlsService.getList(outDto.getPrdctFileNo()).get(0).getFileUrl());
+            outDto.setLikeCnt(userRespnsProcessDtlsService.getCntByTrgetMberNoAndEtc(
+                outDto.getMberNo()
+                , StcCommVari.HEART_PROCESS_ARTW
+                , StcCommVari.USER_RESPNS_LIKE
+                , outDto.getPrdctListNo()
+                , outDto.getPrdctNo()
+                , outDto.getMberNo()));
+        }
+
+        /******************************
+         * 사용자반응처리내역 건수 조회 (작품 좋아여 건수)
+         ******************************/
+        int likeCnt = userRespnsProcessDtlsService.getCntByTrgetMberNoAndEtc(
+                mberNo
+                , StcCommVari.HEART_PROCESS_ARTW
+                , StcCommVari.USER_RESPNS_LIKE
+                , prdctListNo
+                , prdctNo
+                , mberNo);
+        
+        /******************************
+         * 사용자반응처리내역 건수 조회 (작품 추천하기 여부 확인)
+         ******************************/
+        UserRespnsProcessDtlsOutDto userRespnsProcessDtlsOutDto = userRespnsProcessDtlsService.getUserRespnsProcessDtlsByTrgetMberNoAndEtc(
+                mberNo
+                , StcCommVari.HEART_PROCESS_ARTW
+                , StcCommVari.USER_RESPNS_RCMD
+                , prdctListNo
+                , prdctNo
+                , prdctListEtcBindingInDto.getInqireMberNo()
+        );
+
+        if(userRespnsProcessDtlsOutDto != null) {
+            prdctListOutDto.setRecomendDtlsNo(userRespnsProcessDtlsOutDto.getProcessDtlsNo());
+        }
+
+        /******************************
+         * 사용자반응처리내역 건수 조회 (작품 좋아요 여부 확인)
+         ******************************/
+        UserRespnsProcessDtlsOutDto likedOutDto = userRespnsProcessDtlsService.getUserRespnsProcessDtlsByTrgetMberNoAndEtc(
+                mberNo
+                , StcCommVari.HEART_PROCESS_ARTW
+                , StcCommVari.USER_RESPNS_LIKE
+                , prdctListNo
+                , prdctNo
+                , prdctListEtcBindingInDto.getInqireMberNo()
+        );
+
+        /******************************
+         * 댓글 리스트 조회 (댓글 상태가 정상인 건만 조회)
+         ******************************/
+        List<AnswerOutDto> answerOutDtoList = answerService.getListAnswerByPrdctListNoAndEtc(
+            AnswerInDto
+                .builder()
+                    .mberNo(mberNo)
+                    .prdctListNo(prdctListNo)
+                    .prdctNo(prdctNo)
+                    .answerSttusCode(StcCommVari.ANSWER_STTUS_NORM)
+                .build(),
+            UserRespnsProcessDtlsInDto
+                .builder()
+                    .mberNo(loginMberNo)
+                    .userRespnsCode(StcCommVari.USER_RESPNS_HIDE)
+                    .heartProcessCode(StcCommVari.HEART_PROCESS_WRTR)
+                .build())
+            .stream()
+            .map(answer -> {
+                String ncnm = "";
+                
+                /******************************
+                 * 작가 정보 조회
+                 ******************************/
+                WritrInfoOutDto answerOutDto = writrInfoService.getWritrInfoByMberNo(answer.getAnswerMberNo(), StcCommVari.WRITR_STTUS_ACTV);
+
+                /******************************
+                 * 파일 내역 리스트 조회. 단, 한건 조회
+                ******************************/
+                String fileUrl = "";
+                if(answerOutDto != null && answerOutDto.getWritrFileNo() != null && !answerOutDto.getWritrFileNo().isEmpty()) {
+                    // FileDtlsOutDto outDto = fileDtlsService.getListFileDtlsByFileNo(answerOutDto.getWritrFileNo()).get(0);
+                    // StringBuffer answerSb = new StringBuffer();
+                    // answerSb.append("/api/file/");
+                    // answerSb.append(outDto.getFileNo());
+                    // answerSb.append("/");
+                    // answerSb.append(outDto.getSn());
+            
+                    fileUrl = fileDtlsService.getList(answerOutDto.getWritrFileNo()).get(0).getFileUrl();
+                    }
+
+                if(answerOutDto != null) {
+                    ncnm = answerOutDto.getNm();
+                } else {
+                    ncnm = mberInfoService.getMberInfoByMberNo(answer.getAnswerMberNo()).getNcnm();
+                }
+
+                /******************************
+                 * 사용자반응처리내역 댓글 좋아요 건수 조회 (댓글 단 회원의 좋아요 건수)
+                 ******************************/
+                answer.setLikeCnt(userRespnsProcessDtlsService.getAnswerLikeCntByTrgetMberNoAndEtc(answer.getAnswerMberNo(), StcCommVari.HEART_PROCESS_CMNT, StcCommVari.USER_RESPNS_LIKE, answer.getAnswerNo()));
+                answer.setFileUrl(fileUrl);
+                answer.setNcnm(ncnm);
+
+                /******************************
+                 * 사용자반응처리내역 댓글 좋아요 여부 건수 조회 (사용자의 댓글 좋아요 여부 조회)
+                 ******************************/
+                UserRespnsProcessDtlsOutDto outDto = userRespnsProcessDtlsService.getAnswerLikeAtByTrgetMberNoAndEtc(loginMberNo, StcCommVari.HEART_PROCESS_CMNT, StcCommVari.USER_RESPNS_LIKE, answer.getAnswerNo());
+                answer.setLikedAt(outDto != null ? "Y" : "N");
+                answer.setProcessDtlsNo(outDto != null ? outDto.getProcessDtlsNo() : null);
+                answer.setWritrAt(answerOutDto != null ? "Y" : "N");
+
+                return answer;
+            })
+            .toList();
+
+
+        return ResponseEntity.ok(ApiResponse.success(PrdctListEtcBindingOutDto
+            .builder()
+                .writrInfoOutDto(writrInfoOutDto)
+                .prdctListOutDto(prdctListOutDto)
+                .prdctStyleOutDtoList(prdctStyleOutDtoList)
+                .prdctFileNo(fileDtlsOutDto)
+                .writrFileDtlsOutDto(writrFileDtlsOutDto)
+                .prdctListFileInfoList(prdctListOutDtoList)
+                .likeCnt(likeCnt)
+                .recomendAt(userRespnsProcessDtlsOutDto != null ? "Y" : "N")
+                .likedAt(likedOutDto != null ? "Y" : "N")
+                .answerOutDtoList(answerOutDtoList)
             .build()));
     }
 
@@ -558,14 +817,14 @@ public class PrdctListController {
             /******************************
              * 파일 내역 리스트 조회. 단, 한건 조회
              ******************************/
-            FileDtlsOutDto prdctFileFileDtls = fileDtlsService.getListFileDtlsByFileNo(prdctListOutDto.getPrdctFileNo()).get(0);
-            StringBuffer sb = new StringBuffer();
-            sb.append("/api/file/");
-            sb.append(prdctFileFileDtls.getFileNo());
-            sb.append("/");
-            sb.append(prdctFileFileDtls.getSn());
+            FileDtlsOutDto prdctFileFileDtls = fileDtlsService.getList(prdctListOutDto.getPrdctFileNo()).get(0);
+            // StringBuffer sb = new StringBuffer();
+            // sb.append("/api/file/");
+            // sb.append(prdctFileFileDtls.getFileNo());
+            // sb.append("/");
+            // sb.append(prdctFileFileDtls.getSn());
     
-            prdctFileFileDtls.setFileUrl(sb.toString());
+            // prdctFileFileDtls.setFileUrl(sb.toString());
 
             fileDtlsOutDtoList.add(prdctFileFileDtls);
 

@@ -238,7 +238,7 @@ public class WritrInfoService {
      * @param changeMberNo
      * @param ntcnTyOutDto
      */
-    public void createMberNtcn(String mberNo, String cn, String trgetNo, String changeMberNo, NtcnTyOutDto ntcnTyOutDto) {
+    public void createMberNtcn(String mberNo, String cn, String trgetNo, String changeMberNo, String trgetIdntfr, NtcnTyOutDto ntcnTyOutDto) {
         mberNtcnService.createMberNtcn(MberNtcnInDto
             .builder()
                 .mberNo(mberNo)
@@ -247,6 +247,7 @@ public class WritrInfoService {
                 .cn(cn)
                 .trgetTyCode(ntcnTyOutDto.getTrgetTyCode())
                 .trgetNo(trgetNo)
+                .trgetIdntfr(trgetIdntfr)
                 .redngAt("N")
                 .ntcnEndDt(ntcnTyOutDto.getNtcnPd() != null ? LocalDateTime.now().plusDays(ntcnTyOutDto.getNtcnPd()) : LocalDateTime.of(9999, 12, 31, 23, 59, 59))
                 .useAt("Y")

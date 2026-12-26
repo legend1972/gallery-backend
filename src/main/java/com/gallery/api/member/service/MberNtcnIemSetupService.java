@@ -7,7 +7,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
-import com.gallery.api.artist.controller.WritrInfoController;
 import com.gallery.api.member.dto.MberNtcnIemSetupBindingDto;
 import com.gallery.api.member.dto.in.MberNtcnIemSetupInDto;
 import com.gallery.api.member.dto.out.MberNtcnIemSetupOutDto;
@@ -55,8 +54,8 @@ public class MberNtcnIemSetupService {
      * @param mberNo
      * @return
      */
-    public List<MberNtcnIemSetupOutDto> getMberNtcnIemSetupByMberNo(String mberNo) {
-        List<MberNtcnIemSetupEntity> mberNtcnIemSetupEntityList = mberNtcnIemSetupMapper.selectMberNtcnIemSetupByMberNo(mberNo);
+    public List<MberNtcnIemSetupOutDto> getListMberNtcnIemSetupByMberNo(String mberNo, String ntcnSetupCode) {
+        List<MberNtcnIemSetupEntity> mberNtcnIemSetupEntityList = mberNtcnIemSetupMapper.selectListMberNtcnIemSetupByMberNo(mberNo, ntcnSetupCode);
         if(mberNtcnIemSetupEntityList.size() == 0) {
             throw new CustomException(ErrorCode.NTCN_IEM_SETUP_NOT_FOUND);
         }

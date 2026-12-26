@@ -18,4 +18,5 @@ public class PrdctListEtcBindingInDto {
     private PrdctListInDto prdctListInDto;
     private List<CmmCdInDto> styleList;
     private List<String> tagList;
+    private String inqireMberNo;
 }

@@ -15,4 +15,5 @@ public class MberInfoMeBindingOutDto {
     private String mberSbscrbTyCode;
     private String ncnm;
     private String roleId;
+    private String fileUrl;
 }

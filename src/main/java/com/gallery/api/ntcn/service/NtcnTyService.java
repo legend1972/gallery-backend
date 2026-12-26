@@ -2,7 +2,6 @@ package com.gallery.api.ntcn.service;
 
 import java.util.List;
 
-import org.apache.ibatis.type.NClobTypeHandler;
 import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
 

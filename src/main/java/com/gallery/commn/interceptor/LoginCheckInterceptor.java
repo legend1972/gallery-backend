@@ -18,7 +18,7 @@ import tools.jackson.databind.ObjectMapper;
 public class LoginCheckInterceptor implements HandlerInterceptor {
     private final ObjectMapper objectMapper;
 
-    private static Logger logger = LoggerFactory.getLogger(LoginCheckInterceptor.class);
+    private static final Logger logger = LoggerFactory.getLogger(LoginCheckInterceptor.class);
 
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler)
@@ -29,7 +29,7 @@ public class LoginCheckInterceptor implements HandlerInterceptor {
             response.setStatus(HttpStatus.UNAUTHORIZED.value());
             response.setContentType("application/json;charset=UTF-8");
 
-            LoginErrorResponse errorResponse = new LoginErrorResponse(false, "로그인이 필요하거나 세션이 만료되었습니다.");
+            LoginErrorResponse errorResponse = new LoginErrorResponse(false, "SESSION_EXPIRED", "로그인이 필요하거나 세션이 만료되었습니다.");
 
             response.getWriter().write(objectMapper.writeValueAsString(errorResponse));
 
@@ -45,10 +45,11 @@ public class LoginCheckInterceptor implements HandlerInterceptor {
             logger.info("[요청 정보] {} {}", request.getMethod(), request.getRequestURI());
         }
 
-        return HandlerInterceptor.super.preHandle(request, response, handler);
+        // return HandlerInterceptor.super.preHandle(request, response, handler);
+        return true;
     }
 
-    private record LoginErrorResponse(boolean success, String message) {
+    private record LoginErrorResponse(boolean success, String code, String message) {
 
     }
 

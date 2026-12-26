@@ -31,6 +31,7 @@ public class MberNtcnService {
                 .cn(mberNtcnInDto.getCn())
                 .trgetTyCode(mberNtcnInDto.getTrgetTyCode())
                 .trgetNo(mberNtcnInDto.getTrgetNo())
+                .trgetIdntfr(mberNtcnInDto.getTrgetIdntfr())
                 .redngAt(mberNtcnInDto.getRedngAt())
                 .redngDt(null)
                 .ntcnEndDt(mberNtcnInDto.getNtcnEndDt())

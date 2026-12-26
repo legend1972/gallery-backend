@@ -12,7 +12,7 @@ import com.gallery.api.member.entity.MberNtcnIemSetupEntity;
 public interface MberNtcnIemSetupMapper {
     public int insertMberNtcnIemSetupList(@Param("mberNtcnIemSetup") MberNtcnIemSetupEntity mberNtcnIemSetupEntity, @Param("roleId") String roleId);
 
-    public List<MberNtcnIemSetupEntity> selectMberNtcnIemSetupByMberNo(String mberNo);
+    public List<MberNtcnIemSetupEntity> selectListMberNtcnIemSetupByMberNo(String mberNo, String ntcnSetupCode);
 
     public List<MberNtcnIemSetupBindingDto> selectListMberNtcnIemSetupByMberNoAndRoldId(@Param("mberNo") String mberNo, @Param("roleId") String roleId);
 

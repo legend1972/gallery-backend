@@ -1,6 +1,5 @@
 package com.gallery.api.ntcn.service;
 
-import org.apache.ibatis.annotations.Param;
 import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
 
